@@ -1,0 +1,2171 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NexoSport — Base de Datos | IRONDEV'S</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800;900&family=JetBrains+Mono:wght@400;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --accent: #E8FF00;
+    --accent2: #00E5FF;
+    --bg: #0A0A0F;
+    --bg2: #111118;
+    --bg3: #1A1A24;
+    --bg4: #222233;
+    --border: rgba(255,255,255,0.08);
+    --border-accent: rgba(232,255,0,0.3);
+    --text: #F0F0F8;
+    --muted: #7A7A95;
+    --danger: #FF4D6D;
+    --success: #00E096;
+    --warning: #FFB347;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* --- SCROLLBAR --- */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg2); }
+  ::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 3px; }
+
+  /* --- NOISE OVERLAY --- */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none; z-index: 0; opacity: 0.4;
+  }
+
+  /* --- GRID BACKGROUND --- */
+  body::after {
+    content: '';
+    position: fixed; inset: 0;
+    background-image:
+      linear-gradient(rgba(232,255,0,0.02) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(232,255,0,0.02) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none; z-index: 0;
+  }
+
+  /* --- NAV --- */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: rgba(10,10,15,0.85);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    height: 60px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .nav-logo {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 1.4rem; font-weight: 900;
+    letter-spacing: 0.05em;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .nav-logo span { color: var(--accent); }
+  .nav-badge {
+    font-size: 0.6rem; font-weight: 700;
+    background: var(--accent); color: #000;
+    padding: 2px 6px; border-radius: 3px;
+    letter-spacing: 0.1em;
+    vertical-align: middle;
+  }
+  .nav-links {
+    display: flex; gap: 6px; list-style: none;
+  }
+  .nav-links a {
+    font-size: 0.72rem; font-weight: 600;
+    text-decoration: none; color: var(--muted);
+    padding: 5px 10px;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    transition: all 0.2s;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+  .nav-links a:hover {
+    color: var(--accent);
+    border-color: var(--border-accent);
+    background: rgba(232,255,0,0.05);
+  }
+
+  /* --- HERO --- */
+  #hero {
+    position: relative; z-index: 1;
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    text-align: center;
+    padding: 80px 2rem 4rem;
+    overflow: hidden;
+  }
+  .hero-glow {
+    position: absolute;
+    width: 700px; height: 700px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(232,255,0,0.08) 0%, transparent 70%);
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    animation: pulseGlow 4s ease-in-out infinite;
+  }
+  .hero-glow2 {
+    position: absolute;
+    width: 400px; height: 400px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(0,229,255,0.06) 0%, transparent 70%);
+    top: 30%; right: 10%;
+    pointer-events: none;
+    animation: pulseGlow 6s ease-in-out infinite reverse;
+  }
+  @keyframes pulseGlow {
+    0%, 100% { transform: translate(-50%,-50%) scale(1); opacity: 1; }
+    50% { transform: translate(-50%,-50%) scale(1.15); opacity: 0.7; }
+  }
+  .hero-tag {
+    font-size: 0.7rem; font-weight: 700;
+    letter-spacing: 0.25em; text-transform: uppercase;
+    color: var(--accent);
+    border: 1px solid var(--border-accent);
+    padding: 5px 14px; border-radius: 20px;
+    margin-bottom: 2rem;
+    display: inline-block;
+    animation: fadeUp 0.8s ease both;
+    background: rgba(232,255,0,0.05);
+  }
+  .hero-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: clamp(4rem, 12vw, 9rem);
+    font-weight: 900;
+    line-height: 0.9;
+    letter-spacing: -0.01em;
+    animation: fadeUp 0.8s 0.1s ease both;
+  }
+  .hero-title .line-accent { color: var(--accent); display: block; }
+  .hero-title .line-cyan { color: var(--accent2); display: block; font-size: 0.55em; letter-spacing: 0.05em; }
+  .hero-sub {
+    margin-top: 1.5rem;
+    font-size: 1rem; color: var(--muted);
+    max-width: 540px;
+    line-height: 1.7;
+    animation: fadeUp 0.8s 0.2s ease both;
+  }
+  .hero-stats {
+    display: flex; gap: 2rem;
+    margin-top: 3rem;
+    animation: fadeUp 0.8s 0.3s ease both;
+  }
+  .hero-stat { text-align: center; }
+  .hero-stat-num {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 2.5rem; font-weight: 800;
+    color: var(--accent);
+    display: block; line-height: 1;
+  }
+  .hero-stat-label {
+    font-size: 0.7rem; color: var(--muted);
+    text-transform: uppercase; letter-spacing: 0.1em;
+    margin-top: 4px;
+  }
+  .hero-divider { width: 1px; background: var(--border); }
+  .scroll-cue {
+    position: absolute; bottom: 2rem; left: 50%;
+    transform: translateX(-50%);
+    animation: bounce 2s infinite;
+    opacity: 0.4;
+    font-size: 0.7rem; color: var(--muted);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    display: flex; flex-direction: column; align-items: center; gap: 6px;
+  }
+  .scroll-cue::after {
+    content: '';
+    display: block; width: 1px; height: 30px;
+    background: linear-gradient(to bottom, var(--muted), transparent);
+  }
+  @keyframes bounce {
+    0%, 100% { transform: translateX(-50%) translateY(0); }
+    50% { transform: translateX(-50%) translateY(6px); }
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* --- SECTION COMMON --- */
+  section {
+    position: relative; z-index: 1;
+    padding: 6rem 2rem;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+  .section-tag {
+    font-size: 0.65rem; font-weight: 700;
+    letter-spacing: 0.3em; text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 0.75rem;
+  }
+  .section-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: clamp(2.5rem, 5vw, 4rem);
+    font-weight: 800;
+    line-height: 1;
+    margin-bottom: 0.75rem;
+  }
+  .section-desc {
+    font-size: 0.95rem; color: var(--muted);
+    max-width: 560px; line-height: 1.7;
+    margin-bottom: 3rem;
+  }
+  .separator {
+    width: 100%; height: 1px;
+    background: linear-gradient(to right, transparent, var(--border), transparent);
+    margin: 0;
+  }
+
+  /* --- TEAM SECTION --- */
+  .team-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+    margin-top: 2rem;
+  }
+  .team-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.5rem;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.3s, transform 0.3s;
+  }
+  .team-card:hover {
+    border-color: var(--border-accent);
+    transform: translateY(-4px);
+  }
+  .team-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--accent);
+    transform: scaleX(0);
+    transition: transform 0.3s;
+  }
+  .team-card:hover::before { transform: scaleX(1); }
+  .team-avatar {
+    width: 48px; height: 48px; border-radius: 50%;
+    background: var(--bg4);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 1.2rem; font-weight: 800;
+    color: var(--accent);
+    margin-bottom: 1rem;
+    border: 1px solid var(--border-accent);
+  }
+  .team-name {
+    font-weight: 600; font-size: 0.95rem;
+  }
+  .team-role {
+    font-size: 0.75rem; color: var(--muted);
+    margin-top: 4px;
+  }
+
+  /* --- TABS NAVIGATION --- */
+  .tabs-nav {
+    display: flex; gap: 4px;
+    margin-bottom: 2rem;
+    background: var(--bg2);
+    padding: 4px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    overflow-x: auto;
+  }
+  .tab-btn {
+    font-size: 0.75rem; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.08em;
+    color: var(--muted);
+    background: transparent;
+    border: none; cursor: pointer;
+    padding: 8px 16px;
+    border-radius: 7px;
+    white-space: nowrap;
+    transition: all 0.2s;
+  }
+  .tab-btn.active {
+    background: var(--accent);
+    color: #000;
+  }
+  .tab-btn:hover:not(.active) {
+    color: var(--text);
+    background: var(--bg4);
+  }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; animation: fadeIn 0.3s ease; }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* --- DATABASE SCHEMA --- */
+  .schema-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 12px;
+  }
+  .schema-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    transition: border-color 0.25s, transform 0.25s;
+  }
+  .schema-card:hover {
+    border-color: rgba(0,229,255,0.3);
+    transform: translateY(-2px);
+  }
+  .schema-card-header {
+    background: var(--bg3);
+    padding: 10px 14px;
+    display: flex; align-items: center; gap: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  .schema-icon {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--accent2);
+    flex-shrink: 0;
+  }
+  .schema-table-name {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem; font-weight: 600;
+    color: var(--accent2);
+  }
+  .schema-cols {
+    padding: 10px 14px;
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .schema-col {
+    display: flex; align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .schema-col-name {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.68rem;
+    color: var(--text);
+    opacity: 0.85;
+  }
+  .schema-col-type {
+    font-size: 0.6rem; font-weight: 600;
+    padding: 2px 6px; border-radius: 3px;
+    font-family: 'JetBrains Mono', monospace;
+    white-space: nowrap;
+  }
+  .type-pk { background: rgba(232,255,0,0.15); color: var(--accent); }
+  .type-fk { background: rgba(0,229,255,0.12); color: var(--accent2); }
+  .type-int { background: rgba(255,179,71,0.12); color: var(--warning); }
+  .type-varchar { background: rgba(0,224,150,0.12); color: var(--success); }
+  .type-decimal { background: rgba(255,77,109,0.12); color: var(--danger); }
+  .type-ts { background: rgba(155,100,255,0.12); color: #B794F4; }
+  .type-bool { background: rgba(100,200,255,0.1); color: #76D7EA; }
+
+  /* --- CODE CARDS --- */
+  .code-cards { display: flex; flex-direction: column; gap: 1.5rem; }
+  .code-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    transition: border-color 0.25s;
+  }
+  .code-card:hover { border-color: var(--border-accent); }
+  .code-card-header {
+    display: flex; align-items: center;
+    justify-content: space-between;
+    padding: 14px 20px;
+    background: var(--bg3);
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+  }
+  .code-card-title-row {
+    display: flex; align-items: center; gap: 12px;
+  }
+  .code-number {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 1.4rem; font-weight: 800;
+    color: var(--accent);
+    line-height: 1;
+    min-width: 28px;
+  }
+  .code-card-title {
+    font-weight: 600; font-size: 0.9rem;
+  }
+  .code-card-desc {
+    font-size: 0.78rem; color: var(--muted);
+    margin-top: 2px;
+  }
+  .code-tag {
+    font-size: 0.6rem; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.1em;
+    padding: 4px 10px; border-radius: 4px;
+    border: 1px solid var(--border-accent);
+    color: var(--accent);
+    background: rgba(232,255,0,0.05);
+  }
+  .code-tag.blue { border-color: rgba(0,229,255,0.3); color: var(--accent2); background: rgba(0,229,255,0.05); }
+  .code-tag.red { border-color: rgba(255,77,109,0.3); color: var(--danger); background: rgba(255,77,109,0.05); }
+  .code-tag.green { border-color: rgba(0,224,150,0.3); color: var(--success); background: rgba(0,224,150,0.05); }
+  .code-body { display: none; }
+  .code-body.open { display: block; animation: fadeIn 0.2s; }
+  .code-info {
+    padding: 16px 20px;
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 12px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(232,255,0,0.02);
+  }
+  .info-item { }
+  .info-label { font-size: 0.65rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 4px; }
+  .info-val { font-size: 0.82rem; color: var(--text); }
+  pre {
+    margin: 0; overflow-x: auto;
+    background: #0D0D14;
+    padding: 20px;
+  }
+  code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.8rem;
+    line-height: 1.7;
+  }
+  .kw { color: #E8FF00; }
+  .fn { color: #00E5FF; }
+  .str { color: #00E096; }
+  .cm { color: #4A4A6A; font-style: italic; }
+  .dt { color: #FFB347; }
+  .op { color: #FF4D6D; }
+  .nm { color: #B794F4; }
+
+  /* --- NORMALIZATION --- */
+  .norm-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.5rem;
+  }
+  .norm-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.5rem;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.3s, transform 0.3s;
+  }
+  .norm-card:hover {
+    border-color: var(--border-accent);
+    transform: translateY(-3px);
+  }
+  .norm-card::after {
+    content: '';
+    position: absolute; bottom: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(to right, var(--accent), var(--accent2));
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.4s ease;
+  }
+  .norm-card:hover::after { transform: scaleX(1); }
+  .norm-nf {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 3rem; font-weight: 900;
+    color: var(--accent); line-height: 1;
+    margin-bottom: 0.5rem;
+  }
+  .norm-title { font-weight: 600; font-size: 1rem; margin-bottom: 0.75rem; }
+  .norm-desc { font-size: 0.82rem; color: var(--muted); line-height: 1.65; }
+  .norm-check {
+    font-size: 0.78rem; color: var(--success);
+    margin-top: 1rem; display: flex; flex-direction: column; gap: 4px;
+  }
+  .norm-check span::before { content: '✓ '; }
+
+  /* --- DDL DML SECTION --- */
+  .sql-type-tabs {
+    display: flex; gap: 8px; margin-bottom: 1.5rem;
+  }
+  .sql-type-btn {
+    font-size: 0.72rem; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.1em;
+    padding: 6px 16px; border-radius: 6px;
+    border: 1px solid var(--border);
+    background: transparent; color: var(--muted);
+    cursor: pointer; transition: all 0.2s;
+  }
+  .sql-type-btn.active-ddl {
+    background: rgba(232,255,0,0.1);
+    border-color: var(--border-accent);
+    color: var(--accent);
+  }
+  .sql-type-btn.active-dml {
+    background: rgba(0,229,255,0.1);
+    border-color: rgba(0,229,255,0.3);
+    color: var(--accent2);
+  }
+
+  /* --- FOOTER --- */
+  footer {
+    position: relative; z-index: 1;
+    border-top: 1px solid var(--border);
+    padding: 3rem 2rem;
+    text-align: center;
+    background: var(--bg2);
+  }
+  .footer-logo {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 2rem; font-weight: 900;
+    margin-bottom: 0.5rem;
+  }
+  .footer-logo span { color: var(--accent); }
+  .footer-meta {
+    font-size: 0.8rem; color: var(--muted); line-height: 2;
+  }
+  .footer-badge {
+    display: inline-block;
+    background: rgba(232,255,0,0.08);
+    border: 1px solid var(--border-accent);
+    border-radius: 20px;
+    padding: 4px 14px;
+    font-size: 0.7rem; color: var(--accent);
+    font-weight: 600; letter-spacing: 0.1em;
+    margin-top: 1rem;
+  }
+
+  /* --- ANIMATIONS ON SCROLL --- */
+  .reveal {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* --- TOGGLE CHEVRON --- */
+  .chevron {
+    display: inline-block;
+    width: 20px; height: 20px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    text-align: center; line-height: 18px;
+    font-size: 0.7rem; color: var(--muted);
+    transition: transform 0.25s, background 0.25s;
+    flex-shrink: 0;
+  }
+  .code-card.open .chevron {
+    transform: rotate(180deg);
+    background: rgba(232,255,0,0.1);
+    color: var(--accent);
+    border-color: var(--border-accent);
+  }
+
+  /* responsive */
+  @media (max-width: 640px) {
+    .nav-links { display: none; }
+    .hero-stats { gap: 1rem; flex-wrap: wrap; justify-content: center; }
+    .hero-divider { display: none; }
+    section { padding: 4rem 1.2rem; }
+    .schema-grid { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">
+    <span>NEXO</span>SPORT <span class="nav-badge">BD · EGI</span>
+  </div>
+  <ul class="nav-links">
+    <li><a href="#equipo">Equipo</a></li>
+    <li><a href="#esquema">Esquema</a></li>
+    <li><a href="#vistas">Vistas</a></li>
+    <li><a href="#triggers">Triggers</a></li>
+    <li><a href="#procedures">Procedures</a></li>
+    <li><a href="#normalizacion">Normal.</a></li>
+    <li><a href="#ddl-dml">DDL / DML</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<div id="hero">
+  <div class="hero-glow"></div>
+  <div class="hero-glow2"></div>
+  <div class="hero-tag">ITU Mendoza · EGI · Base de Datos Relacionales · 2025B</div>
+  <h1 class="hero-title">
+    <span class="line-accent">NEXOSPORT</span>
+    <span class="line-cyan">BASE DE DATOS — ENTREGA FINAL</span>
+  </h1>
+  <p class="hero-sub">Sistema de gestión para una tienda deportiva: catálogo, inventario, pedidos, logística, clientes mayoristas y pagos. Desarrollado por IRONDEV'S.</p>
+  <div class="hero-stats">
+    <div class="hero-stat">
+      <span class="hero-stat-num">21</span>
+      <span class="hero-stat-label">Tablas</span>
+    </div>
+    <div class="hero-divider"></div>
+    <div class="hero-stat">
+      <span class="hero-stat-num">5</span>
+      <span class="hero-stat-label">Vistas</span>
+    </div>
+    <div class="hero-divider"></div>
+    <div class="hero-stat">
+      <span class="hero-stat-num">5</span>
+      <span class="hero-stat-label">Triggers</span>
+    </div>
+    <div class="hero-divider"></div>
+    <div class="hero-stat">
+      <span class="hero-stat-num">5</span>
+      <span class="hero-stat-label">Procedures</span>
+    </div>
+    <div class="hero-divider"></div>
+    <div class="hero-stat">
+      <span class="hero-stat-num">3FN</span>
+      <span class="hero-stat-label">Normalización</span>
+    </div>
+  </div>
+  <div class="scroll-cue">scroll</div>
+</div>
+
+<div class="separator"></div>
+
+<!-- EQUIPO -->
+<section id="equipo">
+  <div class="section-tag reveal">⬡ Integrantes</div>
+  <h2 class="section-title reveal">IRONDEV'S</h2>
+  <p class="section-desc reveal">Equipo de desarrollo estudiantil de la Tecnicatura en Desarrollo de Software — ITU Mendoza.</p>
+  <div class="team-grid reveal">
+    <div class="team-card">
+      <div class="team-avatar">AD</div>
+      <div class="team-name">Alejandro Díaz</div>
+      <div class="team-role">Admin · Full Stack</div>
+    </div>
+    <div class="team-card">
+      <div class="team-avatar">JA</div>
+      <div class="team-name">Josué Aguirre</div>
+      <div class="team-role">Backend · DB</div>
+    </div>
+    <div class="team-card">
+      <div class="team-avatar">LM</div>
+      <div class="team-name">Leonardo Milow</div>
+      <div class="team-role">Backend · DB</div>
+    </div>
+    <div class="team-card">
+      <div class="team-avatar">ML</div>
+      <div class="team-name">Mateo Luján</div>
+      <div class="team-role">Backend · DB</div>
+    </div>
+    <div class="team-card">
+      <div class="team-avatar">RA</div>
+      <div class="team-name">Rocío Avezon</div>
+      <div class="team-role">Admin · Analista</div>
+    </div>
+  </div>
+</section>
+
+<div class="separator"></div>
+
+<!-- ESQUEMA DE TABLAS -->
+<section id="esquema">
+  <div class="section-tag reveal">⬡ Ingeniería Inversa</div>
+  <h2 class="section-title reveal">ESQUEMA DE TABLAS</h2>
+  <p class="section-desc reveal">Estructura de las 21 tablas de la base de datos <strong>nexosport</strong>, con sus columnas clave, tipos de datos y relaciones.</p>
+  <div class="schema-grid reveal">
+
+    <div class="schema-card">
+      <div class="schema-card-header"><div class="schema-icon"></div><div class="schema-table-name">roles</div></div>
+      <div class="schema-cols">
+        <div class="schema-col"><span class="schema-col-name">id_rol</span><span class="schema-col-type type-pk">PK INT</span></div>
+        <div class="schema-col"><span class="schema-col-name">nombre</span><span class="schema-col-type type-varchar">VARCHAR 50</span></div>
+        <div class="schema-col"><span class="schema-col-name">descripcion</span><span class="schema-col-type type-varchar">TEXT</span></div>
+        <div class="schema-col"><span class="schema-col-name">fecha_creacion</span><span class="schema-col-type type-ts">TIMESTAMP</span></div>
+      </div>
+    </div>
+
+    <div class="schema-card">
+      <div class="schema-card-header"><div class="schema-icon"></div><div class="schema-table-name">usuarios</div></div>
+      <div class="schema-cols">
+        <div class="schema-col"><span class="schema-col-name">id_usuario</span><span class="schema-col-type type-pk">PK INT</span></div>
+        <div class="schema-col"><span class="schema-col-name">nombre / apellido</span><span class="schema-col-type type-varchar">VARCHAR</span></div>
+        <div class="schema-col"><span class="schema-col-name">email</span><span class="schema-col-type type-varchar">UNIQUE</span></div>
+        <div class="schema-col"><span class="schema-col-name">id_rol</span><span class="schema-col-type type-fk">FK</span></div>
+        <div class="schema-col"><span class="schema-col-name">estado</span><span class="schema-col-type type-varchar">CHECK</span></div>
+      </div>
+    </div>
+
+    <div class="schema-card">
+      <div class="schema-card-header"><div class="schema-icon"></div><div class="schema-table-name">clientes</div></div>
+      <div class="schema-cols">
+        <div class="schema-col"><span class="schema-col-name">id_cliente</span><span class="schema-col-type type-pk">PK FK</span></div>
+        <div class="schema-col"><span class="schema-col-name">tipo_cliente</span><span class="schema-col-type type-varchar">CHECK</span></div>
+        <div class="schema-col"><span class="schema-col-name">cuit / razon_social</span><span class="schema-col-type type-varchar">VARCHAR</span></div>
+        <div class="schema-col"><span class="schema-col-name">limite_credito</span><span class="schema-col-type type-decimal">DECIMAL</span></div>
+      </div>
+    </div>
+
+    <div class="schema-card">
+      <div class="schema-card-header"><div class="schema-icon"></div><div class="schema-table-name">vendedores</div></div>
+      <div class="schema-cols">
+        <div class="schema-col"><span class="schema-col-name">id_vendedor</span><span class="schema-col-type type-pk">PK FK</span></div>
+        <div class="schema-col"><span class="schema-col-name">sucursal</span><span class="schema-col-type type-varchar">VARCHAR</span></div>
+        <div class="schema-col"><span class="schema-col-name">comision</span><span class="schema-col-type type-decimal">DECIMAL</span></div>
+      </div>
+    </div>
+
+    <div class="schema-card">
+      <div class="schema-card-header"><div class="schema-icon"></div><div class="schema-table-name">administradores</div></div>
+      <div class="schema-cols">
+        <div class="schema-col"><span class="schema-col-name">id_admin</span><span class="schema-col-type type-pk">PK FK</span></div>
+        <div class="schema-col"><span class="schema-col-name">nivel_acceso</span><span class="schema-col-type type-varchar">CHECK</span></div>
+        <div class="schema-col"><span class="schema-col-name">fecha_asignacion</span><span class="schema-col-type type-ts">TIMESTAMP</span></div>
+      </div>
+    </div>
+
+    <div class="schema-card">
+      <div class="schema-card-header"><div class="schema-icon"></div><div class="schema-table-name">categorias</div></div>
+      <div class="schema-cols">
+        <div class="schema-col"><span class="schema-col-name">id_categoria</span><span class="schema-col-type type-pk">PK INT</span></div>
+        <div class="schema-col"><span class="schema-col-name">nombre</span><span class="schema-col-type type-varchar">UNIQUE</span></div>
+        <div class="schema-col"><span class="schema-col-name">activo</span><span class="schema-col-type type-bool">BOOLEAN</span></div>
+      </div>
+    </div>
+
+    <div class="schema-card">
+      <div class="schema-card-header"><div class="schema-icon"></div><div class="schema-table-name">productos</div></div>
+      <div class="schema-cols">
+        <div class="schema-col"><span class="schema-col-name">id_producto</span><span class="schema-col-type type-pk">PK INT</span></div>
+        <div class="schema-col"><span class="schema-col-name">nombre / marca / talla</span><span class="schema-col-type type-varchar">VARCHAR</span></div>
+        <div class="schema-col"><span class="schema-col-name">precio_base</span><span class="schema-col-type type-decimal">DECIMAL</span></div>
+        <div class="schema-col"><span class="schema-col-name">id_categoria</span><span class="schema-col-type type-fk">FK</span></div>
+        <div class="schema-col"><span class="schema-col-name">id_proveedor</span><span class="schema-col-type type-fk">FK</span></div>
+        <div class="schema-col"><span class="schema-col-name">estado</span><span class="schema-col-type type-varchar">CHECK</span></div>
+      </div>
+    </div>
+
+    <div class="schema-card">
+      <div class="schema-card-header"><div class="schema-icon"></div><div class="schema-table-name">proveedores</div></div>
+      <div class="schema-cols">
+        <div class="schema-col"><span class="schema-col-name">id_proveedor</span><span class="schema-col-type type-pk">PK INT</span></div>
+        <div class="schema-col"><span class="schema-col-name">nombre / cuit</span><span class="schema-col-type type-varchar">VARCHAR</span></div>
+        <div class="schema-col"><span class="schema-col-name">estado</span><span class="schema-col-type type-varchar">CHECK</span></div>
+      </div>
+    </div>
+
+    <div class="schema-card">
+      <div class="schema-card-header"><div class="schema-icon"></div><div class="schema-table-name">inventario</div></div>
+      <div class="schema-cols">
+        <div class="schema-col"><span class="schema-col-name">id_inventario</span><span class="schema-col-type type-pk">PK INT</span></div>
+        <div class="schema-col"><span class="schema-col-name">id_producto</span><span class="schema-col-type type-fk">FK UNIQUE</span></div>
+        <div class="schema-col"><span class="schema-col-name">stock_actual</span><span class="schema-col-type type-int">INT ≥0</span></div>
+        <div class="schema-col"><span class="schema-col-name">stock_minimo</span><span class="schema-col-type type-int">INT</span></div>
+      </div>
+    </div>
+
+    <div class="schema-card">
+      <div class="schema-card-header"><div class="schema-icon"></div><div class="schema-table-name">movimientos_stock</div></div>
+      <div class="schema-cols">
+        <div class="schema-col"><span class="schema-col-name">id_movimiento</span><span class="schema-col-type type-pk">PK INT</span></div>
+        <div class="schema-col"><span class="schema-col-name">tipo_movimiento</span><span class="schema-col-type type-varchar">CHECK</span></div>
+        <div class="schema-col"><span class="schema-col-name">stock_anterior / posterior</span><span class="schema-col-type type-int">INT</span></div>
+        <div class="schema-col"><span class="schema-col-name">id_producto / id_usuario</span><span class="schema-col-type type-fk">FK</span></div>
+      </div>
+    </div>
+
+    <div class="schema-card">
+      <div class="schema-card-header"><div class="schema-icon"></div><div class="schema-table-name">pedidos</div></div>
+      <div class="schema-cols">
+        <div class="schema-col"><span class="schema-col-name">id_pedido</span><span class="schema-col-type type-pk">PK INT</span></div>
+        <div class="schema-col"><span class="schema-col-name">numero_pedido</span><span class="schema-col-type type-varchar">UNIQUE</span></div>
+        <div class="schema-col"><span class="schema-col-name">estado</span><span class="schema-col-type type-varchar">CHECK</span></div>
+        <div class="schema-col"><span class="schema-col-name">subtotal / descuento / total</span><span class="schema-col-type type-decimal">DECIMAL</span></div>
+        <div class="schema-col"><span class="schema-col-name">id_cliente / id_vendedor</span><span class="schema-col-type type-fk">FK</span></div>
+      </div>
+    </div>
+
+    <div class="schema-card">
+      <div class="schema-card-header"><div class="schema-icon"></div><div class="schema-table-name">detalle_pedido</div></div>
+      <div class="schema-cols">
+        <div class="schema-col"><span class="schema-col-name">id_detalle</span><span class="schema-col-type type-pk">PK INT</span></div>
+        <div class="schema-col"><span class="schema-col-name">id_pedido / id_producto</span><span class="schema-col-type type-fk">FK</span></div>
+        <div class="schema-col"><span class="schema-col-name">cantidad</span><span class="schema-col-type type-int">INT > 0</span></div>
+        <div class="schema-col"><span class="schema-col-name">precio_unitario / subtotal</span><span class="schema-col-type type-decimal">DECIMAL</span></div>
+      </div>
+    </div>
+
+    <div class="schema-card">
+      <div class="schema-card-header"><div class="schema-icon"></div><div class="schema-table-name">pagos</div></div>
+      <div class="schema-cols">
+        <div class="schema-col"><span class="schema-col-name">id_pago</span><span class="schema-col-type type-pk">PK INT</span></div>
+        <div class="schema-col"><span class="schema-col-name">id_pedido / id_metodo</span><span class="schema-col-type type-fk">FK</span></div>
+        <div class="schema-col"><span class="schema-col-name">monto</span><span class="schema-col-type type-decimal">DECIMAL</span></div>
+        <div class="schema-col"><span class="schema-col-name">estado</span><span class="schema-col-type type-varchar">CHECK</span></div>
+        <div class="schema-col"><span class="schema-col-name">datos_extra</span><span class="schema-col-type type-ts">JSON</span></div>
+      </div>
+    </div>
+
+    <div class="schema-card">
+      <div class="schema-card-header"><div class="schema-icon"></div><div class="schema-table-name">metodos_pago</div></div>
+      <div class="schema-cols">
+        <div class="schema-col"><span class="schema-col-name">id_metodo</span><span class="schema-col-type type-pk">PK INT</span></div>
+        <div class="schema-col"><span class="schema-col-name">nombre</span><span class="schema-col-type type-varchar">UNIQUE</span></div>
+        <div class="schema-col"><span class="schema-col-name">activo</span><span class="schema-col-type type-bool">BOOLEAN</span></div>
+        <div class="schema-col"><span class="schema-col-name">requiere_datos_extra</span><span class="schema-col-type type-bool">BOOLEAN</span></div>
+      </div>
+    </div>
+
+    <div class="schema-card">
+      <div class="schema-card-header"><div class="schema-icon"></div><div class="schema-table-name">carritos</div></div>
+      <div class="schema-cols">
+        <div class="schema-col"><span class="schema-col-name">id_carrito</span><span class="schema-col-type type-pk">PK INT</span></div>
+        <div class="schema-col"><span class="schema-col-name">id_usuario</span><span class="schema-col-type type-fk">FK</span></div>
+        <div class="schema-col"><span class="schema-col-name">estado</span><span class="schema-col-type type-varchar">CHECK</span></div>
+      </div>
+    </div>
+
+    <div class="schema-card">
+      <div class="schema-card-header"><div class="schema-icon"></div><div class="schema-table-name">items_carrito</div></div>
+      <div class="schema-cols">
+        <div class="schema-col"><span class="schema-col-name">id_item</span><span class="schema-col-type type-pk">PK INT</span></div>
+        <div class="schema-col"><span class="schema-col-name">id_carrito / id_producto</span><span class="schema-col-type type-fk">FK</span></div>
+        <div class="schema-col"><span class="schema-col-name">cantidad</span><span class="schema-col-type type-int">INT > 0</span></div>
+        <div class="schema-col"><span class="schema-col-name">precio_unitario</span><span class="schema-col-type type-decimal">DECIMAL</span></div>
+      </div>
+    </div>
+
+    <div class="schema-card">
+      <div class="schema-card-header"><div class="schema-icon"></div><div class="schema-table-name">cupones_descuento</div></div>
+      <div class="schema-cols">
+        <div class="schema-col"><span class="schema-col-name">id_cupon</span><span class="schema-col-type type-pk">PK INT</span></div>
+        <div class="schema-col"><span class="schema-col-name">codigo_promocional</span><span class="schema-col-type type-varchar">UNIQUE</span></div>
+        <div class="schema-col"><span class="schema-col-name">porcentaje_descuento</span><span class="schema-col-type type-decimal">CHECK</span></div>
+        <div class="schema-col"><span class="schema-col-name">fecha_vencimiento</span><span class="schema-col-type type-ts">DATE</span></div>
+      </div>
+    </div>
+
+    <div class="schema-card">
+      <div class="schema-card-header"><div class="schema-icon"></div><div class="schema-table-name">uso_cupones</div></div>
+      <div class="schema-cols">
+        <div class="schema-col"><span class="schema-col-name">id_uso</span><span class="schema-col-type type-pk">PK INT</span></div>
+        <div class="schema-col"><span class="schema-col-name">id_cupon / id_pedido</span><span class="schema-col-type type-fk">FK</span></div>
+        <div class="schema-col"><span class="schema-col-name">id_cliente</span><span class="schema-col-type type-fk">FK</span></div>
+      </div>
+    </div>
+
+    <div class="schema-card">
+      <div class="schema-card-header"><div class="schema-icon"></div><div class="schema-table-name">opiniones</div></div>
+      <div class="schema-cols">
+        <div class="schema-col"><span class="schema-col-name">id_opinion</span><span class="schema-col-type type-pk">PK INT</span></div>
+        <div class="schema-col"><span class="schema-col-name">calificacion</span><span class="schema-col-type type-int">1–5</span></div>
+        <div class="schema-col"><span class="schema-col-name">id_producto / id_usuario</span><span class="schema-col-type type-fk">FK UNIQUE</span></div>
+        <div class="schema-col"><span class="schema-col-name">estado</span><span class="schema-col-type type-varchar">CHECK</span></div>
+      </div>
+    </div>
+
+    <div class="schema-card">
+      <div class="schema-card-header"><div class="schema-icon"></div><div class="schema-table-name">empresas_transporte</div></div>
+      <div class="schema-cols">
+        <div class="schema-col"><span class="schema-col-name">id_empresa</span><span class="schema-col-type type-pk">PK INT</span></div>
+        <div class="schema-col"><span class="schema-col-name">nombre</span><span class="schema-col-type type-varchar">UNIQUE</span></div>
+        <div class="schema-col"><span class="schema-col-name">estado</span><span class="schema-col-type type-varchar">CHECK</span></div>
+      </div>
+    </div>
+
+    <div class="schema-card">
+      <div class="schema-card-header"><div class="schema-icon"></div><div class="schema-table-name">seguimiento_envios</div></div>
+      <div class="schema-cols">
+        <div class="schema-col"><span class="schema-col-name">id_seguimiento</span><span class="schema-col-type type-pk">PK INT</span></div>
+        <div class="schema-col"><span class="schema-col-name">id_pedido / id_empresa</span><span class="schema-col-type type-fk">FK</span></div>
+        <div class="schema-col"><span class="schema-col-name">codigo_tracking</span><span class="schema-col-type type-varchar">UNIQUE</span></div>
+        <div class="schema-col"><span class="schema-col-name">estado_envio</span><span class="schema-col-type type-varchar">CHECK</span></div>
+      </div>
+    </div>
+
+    <div class="schema-card">
+      <div class="schema-card-header"><div class="schema-icon"></div><div class="schema-table-name">cuenta_corriente</div></div>
+      <div class="schema-cols">
+        <div class="schema-col"><span class="schema-col-name">id_movimiento</span><span class="schema-col-type type-pk">PK INT</span></div>
+        <div class="schema-col"><span class="schema-col-name">id_cliente</span><span class="schema-col-type type-fk">FK</span></div>
+        <div class="schema-col"><span class="schema-col-name">tipo_movimiento</span><span class="schema-col-type type-varchar">CHECK</span></div>
+        <div class="schema-col"><span class="schema-col-name">saldo_anterior / posterior</span><span class="schema-col-type type-decimal">DECIMAL</span></div>
+      </div>
+    </div>
+
+    <div class="schema-card">
+      <div class="schema-card-header"><div class="schema-icon"></div><div class="schema-table-name">precios_por_tipo</div></div>
+      <div class="schema-cols">
+        <div class="schema-col"><span class="schema-col-name">id_precio</span><span class="schema-col-type type-pk">PK INT</span></div>
+        <div class="schema-col"><span class="schema-col-name">id_producto</span><span class="schema-col-type type-fk">FK</span></div>
+        <div class="schema-col"><span class="schema-col-name">tipo_cliente</span><span class="schema-col-type type-varchar">CHECK</span></div>
+        <div class="schema-col"><span class="schema-col-name">precio / cantidad_minima</span><span class="schema-col-type type-decimal">DECIMAL</span></div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<div class="separator"></div>
+
+<!-- VISTAS -->
+<section id="vistas">
+  <div class="section-tag reveal">⬡ Bloque 4 — Sección 1</div>
+  <h2 class="section-title reveal">VISTAS SQL</h2>
+  <p class="section-desc reveal">Consultas preconstruidas que encapsulan lógica compleja de negocio. Cada vista se puede consultar directamente como si fuera una tabla.</p>
+
+  <div class="code-cards reveal">
+
+    <div class="code-card" onclick="toggleCard(this)">
+      <div class="code-card-header">
+        <div class="code-card-title-row">
+          <span class="code-number">01</span>
+          <div>
+            <div class="code-card-title">catalogo_integral</div>
+            <div class="code-card-desc">Estado de stock + precios mayoristas y minoristas por producto</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <span class="code-tag">VIEW</span>
+          <span class="chevron">▾</span>
+        </div>
+      </div>
+      <div class="code-body">
+        <div class="code-info">
+          <div class="info-item"><div class="info-label">Tablas base</div><div class="info-val">productos, categorias, proveedores, inventario, precios_por_tipo</div></div>
+          <div class="info-item"><div class="info-label">Función</div><div class="info-val">Panel de catálogo con alerta automática de reposición de stock</div></div>
+          <div class="info-item"><div class="info-label">Caso de uso</div><div class="info-val">Dashboard de gestión de inventario y catálogo para administradores</div></div>
+        </div>
+        <pre><code><span class="kw">CREATE OR REPLACE VIEW</span> <span class="fn">catalogo_integral</span> <span class="kw">AS</span>
+<span class="kw">SELECT</span>
+    p.id_producto,
+    p.nombre                           <span class="kw">AS</span> producto,
+    c.nombre                           <span class="kw">AS</span> categoria,
+    prov.nombre                        <span class="kw">AS</span> proveedor,
+    p.precio_base                      <span class="kw">AS</span> precio_lista_minorista,
+    <span class="fn">COALESCE</span>(pm.precio, p.precio_base)  <span class="kw">AS</span> precio_lista_mayorista,
+    i.stock_actual,
+    i.stock_minimo,
+    <span class="kw">CASE</span>
+        <span class="kw">WHEN</span> i.stock_actual <span class="op">=</span> <span class="nm">0</span>
+            <span class="kw">THEN</span> <span class="str">'Sin Stock'</span>
+        <span class="kw">WHEN</span> i.stock_actual <span class="op">&lt;=</span> i.stock_minimo
+            <span class="kw">THEN</span> <span class="str">'Alerta Reposición'</span>
+        <span class="kw">ELSE</span> <span class="str">'Stock Óptimo'</span>
+    <span class="kw">END AS</span> estado_inventario,
+    i.ubicacion
+<span class="kw">FROM</span> productos p
+<span class="kw">INNER JOIN</span> categorias c    <span class="kw">ON</span> p.id_categoria  <span class="op">=</span> c.id_categoria
+<span class="kw">INNER JOIN</span> proveedores prov <span class="kw">ON</span> p.id_proveedor  <span class="op">=</span> prov.id_proveedor
+<span class="kw">INNER JOIN</span> inventario i    <span class="kw">ON</span> p.id_producto   <span class="op">=</span> i.id_producto
+<span class="kw">LEFT JOIN</span>  precios_por_tipo pm
+    <span class="kw">ON</span> pm.id_producto <span class="op">=</span> p.id_producto
+   <span class="kw">AND</span> pm.tipo_cliente <span class="op">=</span> <span class="str">'mayorista'</span>
+<span class="kw">WHERE</span> p.estado <span class="op">!=</span> <span class="str">'inactivo'</span>;</code></pre>
+      </div>
+    </div>
+
+    <div class="code-card" onclick="toggleCard(this)">
+      <div class="code-card-header">
+        <div class="code-card-title-row">
+          <span class="code-number">02</span>
+          <div>
+            <div class="code-card-title">trazabilidad_logistica</div>
+            <div class="code-card-desc">Seguimiento en tiempo real del estado de envíos por pedido</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <span class="code-tag">VIEW</span>
+          <span class="chevron">▾</span>
+        </div>
+      </div>
+      <div class="code-body">
+        <div class="code-info">
+          <div class="info-item"><div class="info-label">Tablas base</div><div class="info-val">seguimiento_envios, pedidos, empresas_transporte, clientes, usuarios, pagos</div></div>
+          <div class="info-item"><div class="info-label">Función</div><div class="info-val">Mapa logístico completo: tracking, transportista, destino y estado de pago</div></div>
+          <div class="info-item"><div class="info-label">Caso de uso</div><div class="info-val">Panel de operaciones para seguimiento activo de despachos</div></div>
+        </div>
+        <pre><code><span class="kw">CREATE OR REPLACE VIEW</span> <span class="fn">trazabilidad_logistica</span> <span class="kw">AS</span>
+<span class="kw">SELECT</span>
+    ped.numero_pedido,
+    ped.fecha                          <span class="kw">AS</span> fecha_compra,
+    <span class="fn">CONCAT</span>(u.nombre, <span class="str">' '</span>, u.apellido)  <span class="kw">AS</span> cliente_final,
+    cl.provincia                       <span class="kw">AS</span> destino_provincia,
+    emp.nombre                         <span class="kw">AS</span> empresa_transporte,
+    seg.codigo_tracking,
+    seg.estado_envio,
+    seg.fecha_actualizacion            <span class="kw">AS</span> ultima_novedad_logistica,
+    pag.estado                         <span class="kw">AS</span> estado_pago,
+    ped.metodo_envio
+<span class="kw">FROM</span> seguimiento_envios seg
+<span class="kw">INNER JOIN</span> pedidos ped              <span class="kw">ON</span> seg.id_pedido  <span class="op">=</span> ped.id_pedido
+<span class="kw">INNER JOIN</span> empresas_transporte emp  <span class="kw">ON</span> seg.id_empresa <span class="op">=</span> emp.id_empresa
+<span class="kw">INNER JOIN</span> clientes cl              <span class="kw">ON</span> ped.id_cliente <span class="op">=</span> cl.id_cliente
+<span class="kw">INNER JOIN</span> usuarios u               <span class="kw">ON</span> cl.id_cliente  <span class="op">=</span> u.id_usuario
+<span class="kw">LEFT JOIN</span>  pagos pag                <span class="kw">ON</span> pag.id_pedido  <span class="op">=</span> ped.id_pedido
+<span class="kw">ORDER BY</span> seg.fecha_actualizacion <span class="kw">DESC</span>;</code></pre>
+      </div>
+    </div>
+
+    <div class="code-card" onclick="toggleCard(this)">
+      <div class="code-card-header">
+        <div class="code-card-title-row">
+          <span class="code-number">03</span>
+          <div>
+            <div class="code-card-title">analisis_cupones_clientes</div>
+            <div class="code-card-desc">Impacto financiero de cada cupón: redenciones, descuento e ingresos netos</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <span class="code-tag">VIEW</span>
+          <span class="chevron">▾</span>
+        </div>
+      </div>
+      <div class="code-body">
+        <div class="code-info">
+          <div class="info-item"><div class="info-label">Tablas base</div><div class="info-val">cupones_descuento, uso_cupones, pedidos, clientes</div></div>
+          <div class="info-item"><div class="info-label">Función</div><div class="info-val">Análisis de rentabilidad por campaña promocional con agrupación por tipo de cliente</div></div>
+          <div class="info-item"><div class="info-label">Caso de uso</div><div class="info-val">Reporte de marketing para evaluar la efectividad de los cupones</div></div>
+        </div>
+        <pre><code><span class="kw">CREATE OR REPLACE VIEW</span> <span class="fn">analisis_cupones_clientes</span> <span class="kw">AS</span>
+<span class="kw">SELECT</span>
+    cup.codigo_promocional,
+    cup.porcentaje_descuento,
+    cup.estado                          <span class="kw">AS</span> estado_cupon,
+    cl.tipo_cliente,
+    <span class="fn">COUNT</span>(uso.id_uso)                   <span class="kw">AS</span> cantidad_redenciones,
+    <span class="fn">COALESCE</span>(<span class="fn">SUM</span>(ped.subtotal), <span class="nm">0</span>)    <span class="kw">AS</span> total_ventas_brutas,
+    <span class="fn">COALESCE</span>(<span class="fn">SUM</span>(ped.descuento), <span class="nm">0</span>)   <span class="kw">AS</span> capital_descontado,
+    <span class="fn">COALESCE</span>(<span class="fn">SUM</span>(ped.total), <span class="nm">0</span>)       <span class="kw">AS</span> ingresos_netos_generados
+<span class="kw">FROM</span> cupones_descuento cup
+<span class="kw">LEFT JOIN</span> uso_cupones uso <span class="kw">ON</span> cup.id_cupon  <span class="op">=</span> uso.id_cupon
+<span class="kw">LEFT JOIN</span> pedidos ped     <span class="kw">ON</span> uso.id_pedido <span class="op">=</span> ped.id_pedido
+<span class="kw">LEFT JOIN</span> clientes cl     <span class="kw">ON</span> uso.id_cliente<span class="op">=</span> cl.id_cliente
+<span class="kw">GROUP BY</span>
+    cup.id_cupon, cup.codigo_promocional,
+    cup.porcentaje_descuento, cup.estado, cl.tipo_cliente
+<span class="kw">ORDER BY</span> cantidad_redenciones <span class="kw">DESC</span>;</code></pre>
+      </div>
+    </div>
+
+    <div class="code-card" onclick="toggleCard(this)">
+      <div class="code-card-header">
+        <div class="code-card-title-row">
+          <span class="code-number">04</span>
+          <div>
+            <div class="code-card-title">desempeno_comercial_productos</div>
+            <div class="code-card-desc">Ranking de productos por ingresos, unidades vendidas y rating de opiniones</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <span class="code-tag">VIEW</span>
+          <span class="chevron">▾</span>
+        </div>
+      </div>
+      <div class="code-body">
+        <div class="code-info">
+          <div class="info-item"><div class="info-label">Tablas base</div><div class="info-val">productos, categorias, proveedores, detalle_pedido, pedidos, opiniones</div></div>
+          <div class="info-item"><div class="info-label">Función</div><div class="info-val">KPIs comerciales por producto: ingresos totales, presencia en pedidos y satisfacción promedio</div></div>
+          <div class="info-item"><div class="info-label">Caso de uso</div><div class="info-val">Informe ejecutivo de ventas y desempeño del catálogo</div></div>
+        </div>
+        <pre><code><span class="kw">CREATE OR REPLACE VIEW</span> <span class="fn">desempeno_comercial_productos</span> <span class="kw">AS</span>
+<span class="kw">SELECT</span>
+    p.id_producto,
+    p.nombre                             <span class="kw">AS</span> producto,
+    p.marca,
+    c.nombre                             <span class="kw">AS</span> categoria,
+    prov.nombre                          <span class="kw">AS</span> proveedor,
+    <span class="fn">COALESCE</span>(<span class="fn">SUM</span>(dp.cantidad), <span class="nm">0</span>)      <span class="kw">AS</span> total_unidades_vendidas,
+    <span class="fn">COALESCE</span>(<span class="fn">SUM</span>(dp.subtotal), <span class="nm">0</span>)      <span class="kw">AS</span> ingresos_totales,
+    <span class="fn">COUNT</span>(<span class="kw">DISTINCT</span> ped.id_pedido)        <span class="kw">AS</span> presencia_en_pedidos,
+    <span class="fn">ROUND</span>(<span class="fn">AVG</span>(o.calificacion), <span class="nm">2</span>)        <span class="kw">AS</span> rating_satisfaccion
+<span class="kw">FROM</span> productos p
+<span class="kw">INNER JOIN</span> categorias c      <span class="kw">ON</span> c.id_categoria   <span class="op">=</span> p.id_categoria
+<span class="kw">LEFT JOIN</span>  proveedores prov  <span class="kw">ON</span> prov.id_proveedor <span class="op">=</span> p.id_proveedor
+<span class="kw">LEFT JOIN</span>  detalle_pedido dp <span class="kw">ON</span> dp.id_producto    <span class="op">=</span> p.id_producto
+<span class="kw">LEFT JOIN</span>  pedidos ped       <span class="kw">ON</span> ped.id_pedido     <span class="op">=</span> dp.id_pedido
+    <span class="kw">AND</span> ped.estado <span class="kw">IN</span> (<span class="str">'confirmado'</span>,<span class="str">'en_preparacion'</span>,<span class="str">'enviado'</span>,<span class="str">'entregado'</span>)
+<span class="kw">LEFT JOIN</span>  opiniones o       <span class="kw">ON</span> o.id_producto     <span class="op">=</span> p.id_producto
+    <span class="kw">AND</span> o.estado <span class="op">=</span> <span class="str">'visible'</span>
+<span class="kw">GROUP BY</span>   p.id_producto, p.nombre, p.marca, c.nombre, prov.nombre
+<span class="kw">ORDER BY</span>   ingresos_totales <span class="kw">DESC</span>;</code></pre>
+      </div>
+    </div>
+
+    <div class="code-card" onclick="toggleCard(this)">
+      <div class="code-card-header">
+        <div class="code-card-title-row">
+          <span class="code-number">05</span>
+          <div>
+            <div class="code-card-title">panel_financiero_ctacte</div>
+            <div class="code-card-desc">Estado crediticio de clientes mayoristas con saldo histórico y nivel de riesgo</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <span class="code-tag">VIEW</span>
+          <span class="chevron">▾</span>
+        </div>
+      </div>
+      <div class="code-body">
+        <div class="code-info">
+          <div class="info-item"><div class="info-label">Técnica avanzada</div><div class="info-val">CTE + Window Function (ROW_NUMBER OVER PARTITION BY)</div></div>
+          <div class="info-item"><div class="info-label">Función</div><div class="info-val">Semáforo financiero: deuda actual, margen disponible y clasificación de riesgo crediticio</div></div>
+          <div class="info-item"><div class="info-label">Caso de uso</div><div class="info-val">Control de crédito para clientes mayoristas habilitados</div></div>
+        </div>
+        <pre><code><span class="kw">CREATE OR REPLACE VIEW</span> <span class="fn">panel_financiero_ctacte</span> <span class="kw">AS</span>
+<span class="kw">WITH</span> SaldosHistoricos <span class="kw">AS</span> (
+    <span class="kw">SELECT</span>
+        id_cliente, saldo_posterior, fecha,
+        <span class="fn">ROW_NUMBER</span>() <span class="kw">OVER</span>(
+            <span class="kw">PARTITION BY</span> id_cliente
+            <span class="kw">ORDER BY</span> fecha <span class="kw">DESC</span>, id_movimiento <span class="kw">DESC</span>
+        ) <span class="kw">AS</span> fila
+    <span class="kw">FROM</span> cuenta_corriente
+)
+<span class="kw">SELECT</span>
+    cl.id_cliente,
+    cl.razon_social,
+    cl.cuit,
+    <span class="fn">CONCAT</span>(u.nombre, <span class="str">' '</span>, u.apellido)    <span class="kw">AS</span> representante,
+    cl.limite_credito                    <span class="kw">AS</span> credito_maximo_otorgado,
+    <span class="fn">COALESCE</span>(sh.saldo_posterior, <span class="nm">0</span>)     <span class="kw">AS</span> deuda_actual_exigible,
+    (cl.limite_credito <span class="op">-</span> <span class="fn">COALESCE</span>(sh.saldo_posterior, <span class="nm">0</span>))
+                                         <span class="kw">AS</span> margen_disponible,
+    <span class="kw">CASE</span>
+        <span class="kw">WHEN</span> <span class="fn">COALESCE</span>(sh.saldo_posterior,<span class="nm">0</span>) <span class="op">&gt;=</span> (cl.limite_credito <span class="op">*</span> <span class="nm">0.9</span>)
+            <span class="kw">THEN</span> <span class="str">'Riesgo Alto (Límite casi alcanzado)'</span>
+        <span class="kw">WHEN</span> <span class="fn">COALESCE</span>(sh.saldo_posterior,<span class="nm">0</span>) <span class="op">&gt;=</span> (cl.limite_credito <span class="op">*</span> <span class="nm">0.5</span>)
+            <span class="kw">THEN</span> <span class="str">'Riesgo Medio'</span>
+        <span class="kw">ELSE</span> <span class="str">'Línea de Crédito Saludable'</span>
+    <span class="kw">END AS</span> estado_crediticio
+<span class="kw">FROM</span> clientes cl
+<span class="kw">INNER JOIN</span> usuarios u          <span class="kw">ON</span> u.id_usuario  <span class="op">=</span> cl.id_cliente
+<span class="kw">LEFT JOIN</span>  SaldosHistoricos sh <span class="kw">ON</span> sh.id_cliente <span class="op">=</span> cl.id_cliente <span class="kw">AND</span> sh.fila <span class="op">=</span> <span class="nm">1</span>
+<span class="kw">WHERE</span> cl.tipo_cliente <span class="op">=</span> <span class="str">'mayorista'</span>;</code></pre>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<div class="separator"></div>
+
+<!-- TRIGGERS -->
+<section id="triggers">
+  <div class="section-tag reveal">⬡ Bloque 4 — Sección 2</div>
+  <h2 class="section-title reveal">TRIGGERS</h2>
+  <p class="section-desc reveal">Procedimientos automáticos disparados por eventos DML. Garantizan integridad de datos sin depender de la lógica de la aplicación.</p>
+
+  <div class="code-cards reveal">
+
+    <div class="code-card" onclick="toggleCard(this)">
+      <div class="code-card-header">
+        <div class="code-card-title-row">
+          <span class="code-number">01</span>
+          <div>
+            <div class="code-card-title">validacion_detalle_pedido</div>
+            <div class="code-card-desc">BEFORE INSERT — Valida stock e impide vender productos inactivos</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <span class="code-tag blue">BEFORE INSERT</span>
+          <span class="chevron">▾</span>
+        </div>
+      </div>
+      <div class="code-body">
+        <div class="code-info">
+          <div class="info-item"><div class="info-label">Tabla objetivo</div><div class="info-val">detalle_pedido</div></div>
+          <div class="info-item"><div class="info-label">Tipo</div><div class="info-val">BEFORE INSERT · FOR EACH ROW</div></div>
+          <div class="info-item"><div class="info-label">Protección</div><div class="info-val">Rechaza filas con stock insuficiente o estado inactivo. Calcula subtotal automáticamente.</div></div>
+        </div>
+        <pre><code><span class="kw">CREATE TRIGGER</span> <span class="fn">validacion_detalle_pedido</span>
+<span class="kw">BEFORE INSERT ON</span> detalle_pedido
+<span class="kw">FOR EACH ROW</span>
+<span class="kw">BEGIN</span>
+    <span class="kw">DECLARE</span> v_estado_producto <span class="dt">VARCHAR</span>(<span class="nm">20</span>);
+    <span class="kw">DECLARE</span> v_stock_disponible <span class="dt">INT</span>;
+
+    <span class="kw">SELECT</span> estado        <span class="kw">INTO</span> v_estado_producto
+    <span class="kw">FROM</span> productos       <span class="kw">WHERE</span> id_producto <span class="op">=</span> NEW.id_producto;
+
+    <span class="kw">SELECT</span> stock_actual   <span class="kw">INTO</span> v_stock_disponible
+    <span class="kw">FROM</span> inventario      <span class="kw">WHERE</span> id_producto <span class="op">=</span> NEW.id_producto;
+
+    <span class="kw">IF</span> v_estado_producto <span class="op">=</span> <span class="str">'inactivo'</span> <span class="kw">THEN</span>
+        <span class="op">SIGNAL SQLSTATE</span> <span class="str">'45000'</span>
+            <span class="kw">SET</span> MESSAGE_TEXT <span class="op">=</span> <span class="str">'No se puede vender un producto inactivo.'</span>;
+    <span class="kw">END IF</span>;
+
+    <span class="kw">IF</span> v_stock_disponible <span class="op">&lt;</span> NEW.cantidad <span class="kw">THEN</span>
+        <span class="op">SIGNAL SQLSTATE</span> <span class="str">'45000'</span>
+            <span class="kw">SET</span> MESSAGE_TEXT <span class="op">=</span> <span class="str">'Inventario insuficiente para la cantidad solicitada.'</span>;
+    <span class="kw">END IF</span>;
+
+    <span class="kw">SET</span> NEW.subtotal <span class="op">=</span> NEW.cantidad <span class="op">*</span> NEW.precio_unitario;
+<span class="kw">END</span>$$</code></pre>
+      </div>
+    </div>
+
+    <div class="code-card" onclick="toggleCard(this)">
+      <div class="code-card-header">
+        <div class="code-card-title-row">
+          <span class="code-number">02</span>
+          <div>
+            <div class="code-card-title">descontar_stock_venta_estricto</div>
+            <div class="code-card-desc">AFTER INSERT — Descuenta stock y registra movimiento automáticamente</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <span class="code-tag green">AFTER INSERT</span>
+          <span class="chevron">▾</span>
+        </div>
+      </div>
+      <div class="code-body">
+        <div class="code-info">
+          <div class="info-item"><div class="info-label">Tabla objetivo</div><div class="info-val">detalle_pedido</div></div>
+          <div class="info-item"><div class="info-label">Tipo</div><div class="info-val">AFTER INSERT · FOR EACH ROW</div></div>
+          <div class="info-item"><div class="info-label">Automatización</div><div class="info-val">Actualiza inventario y genera entrada en movimientos_stock con referencia al pedido</div></div>
+        </div>
+        <pre><code><span class="kw">CREATE TRIGGER</span> <span class="fn">descontar_stock_venta_estricto</span>
+<span class="kw">AFTER INSERT ON</span> detalle_pedido
+<span class="kw">FOR EACH ROW</span>
+<span class="kw">BEGIN</span>
+    <span class="kw">DECLARE</span> v_stock_anterior  <span class="dt">INT</span>;
+    <span class="kw">DECLARE</span> v_stock_posterior <span class="dt">INT</span>;
+    <span class="kw">DECLARE</span> v_id_cliente      <span class="dt">INT</span>;
+    <span class="kw">DECLARE</span> v_numero_pedido   <span class="dt">VARCHAR</span>(<span class="nm">30</span>);
+
+    <span class="kw">SELECT</span> stock_actual <span class="kw">INTO</span> v_stock_anterior
+    <span class="kw">FROM</span> inventario <span class="kw">WHERE</span> id_producto <span class="op">=</span> NEW.id_producto;
+
+    <span class="kw">SET</span> v_stock_posterior <span class="op">=</span> v_stock_anterior <span class="op">-</span> NEW.cantidad;
+
+    <span class="kw">UPDATE</span> inventario <span class="kw">SET</span> stock_actual <span class="op">=</span> v_stock_posterior
+    <span class="kw">WHERE</span> id_producto <span class="op">=</span> NEW.id_producto;
+
+    <span class="kw">SELECT</span> id_cliente, numero_pedido
+    <span class="kw">INTO</span>  v_id_cliente, v_numero_pedido
+    <span class="kw">FROM</span>  pedidos <span class="kw">WHERE</span> id_pedido <span class="op">=</span> NEW.id_pedido;
+
+    <span class="kw">INSERT INTO</span> movimientos_stock (
+        id_producto, tipo_movimiento, cantidad,
+        stock_anterior, stock_posterior, referencia, id_usuario
+    ) <span class="kw">VALUES</span> (
+        NEW.id_producto, <span class="str">'salida_venta'</span>, NEW.cantidad,
+        v_stock_anterior, v_stock_posterior,
+        <span class="fn">CONCAT</span>(<span class="str">'Salida automática - Pedido N° '</span>, v_numero_pedido),
+        v_id_cliente
+    );
+<span class="kw">END</span>$$</code></pre>
+      </div>
+    </div>
+
+    <div class="code-card" onclick="toggleCard(this)">
+      <div class="code-card-header">
+        <div class="code-card-title-row">
+          <span class="code-number">03</span>
+          <div>
+            <div class="code-card-title">control_estado_por_stock</div>
+            <div class="code-card-desc">AFTER UPDATE — Cambia el estado del producto a "agotado" si el stock llega a 0</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <span class="code-tag red">AFTER UPDATE</span>
+          <span class="chevron">▾</span>
+        </div>
+      </div>
+      <div class="code-body">
+        <div class="code-info">
+          <div class="info-item"><div class="info-label">Tabla objetivo</div><div class="info-val">inventario</div></div>
+          <div class="info-item"><div class="info-label">Tipo</div><div class="info-val">AFTER UPDATE · FOR EACH ROW</div></div>
+          <div class="info-item"><div class="info-label">Lógica</div><div class="info-val">Bidireccional: marca como "agotado" si stock = 0, y restaura "activo" si se repone</div></div>
+        </div>
+        <pre><code><span class="kw">CREATE TRIGGER</span> <span class="fn">control_estado_por_stock</span>
+<span class="kw">AFTER UPDATE ON</span> inventario
+<span class="kw">FOR EACH ROW</span>
+<span class="kw">BEGIN</span>
+    <span class="kw">DECLARE</span> v_estado_actual <span class="dt">VARCHAR</span>(<span class="nm">20</span>);
+    <span class="kw">SELECT</span> estado <span class="kw">INTO</span> v_estado_actual
+    <span class="kw">FROM</span> productos <span class="kw">WHERE</span> id_producto <span class="op">=</span> NEW.id_producto;
+
+    <span class="cm">-- Si queda sin stock y estaba activo → agotado</span>
+    <span class="kw">IF</span> NEW.stock_actual <span class="op">&lt;=</span> <span class="nm">0</span> <span class="kw">AND</span> v_estado_actual <span class="op">=</span> <span class="str">'activo'</span> <span class="kw">THEN</span>
+        <span class="kw">UPDATE</span> productos <span class="kw">SET</span> estado <span class="op">=</span> <span class="str">'agotado'</span>
+        <span class="kw">WHERE</span> id_producto <span class="op">=</span> NEW.id_producto;
+    <span class="kw">END IF</span>;
+
+    <span class="cm">-- Si vuelve a tener stock y estaba agotado → activo</span>
+    <span class="kw">IF</span> NEW.stock_actual <span class="op">&gt;</span> <span class="nm">0</span> <span class="kw">AND</span> v_estado_actual <span class="op">=</span> <span class="str">'agotado'</span> <span class="kw">THEN</span>
+        <span class="kw">UPDATE</span> productos <span class="kw">SET</span> estado <span class="op">=</span> <span class="str">'activo'</span>
+        <span class="kw">WHERE</span> id_producto <span class="op">=</span> NEW.id_producto;
+    <span class="kw">END IF</span>;
+<span class="kw">END</span>$$</code></pre>
+      </div>
+    </div>
+
+    <div class="code-card" onclick="toggleCard(this)">
+      <div class="code-card-header">
+        <div class="code-card-title-row">
+          <span class="code-number">04</span>
+          <div>
+            <div class="code-card-title">sincronizacion_logistica_pedidos</div>
+            <div class="code-card-desc">AFTER UPDATE — Sincroniza el estado del pedido cuando cambia el estado del envío</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <span class="code-tag red">AFTER UPDATE</span>
+          <span class="chevron">▾</span>
+        </div>
+      </div>
+      <div class="code-body">
+        <div class="code-info">
+          <div class="info-item"><div class="info-label">Tabla objetivo</div><div class="info-val">seguimiento_envios</div></div>
+          <div class="info-item"><div class="info-label">Tipo</div><div class="info-val">AFTER UPDATE · FOR EACH ROW</div></div>
+          <div class="info-item"><div class="info-label">Integración</div><div class="info-val">Propaga automáticamente los cambios logísticos al estado del pedido en la tabla pedidos</div></div>
+        </div>
+        <pre><code><span class="kw">CREATE TRIGGER</span> <span class="fn">sincronizacion_logistica_pedidos</span>
+<span class="kw">AFTER UPDATE ON</span> seguimiento_envios
+<span class="kw">FOR EACH ROW</span>
+<span class="kw">BEGIN</span>
+    <span class="cm">-- Si el envío se marcó como entregado → el pedido también</span>
+    <span class="kw">IF</span>  NEW.estado_envio <span class="op">=</span> <span class="str">'entregado'</span>
+    <span class="kw">AND</span> OLD.estado_envio <span class="op">!=</span> <span class="str">'entregado'</span> <span class="kw">THEN</span>
+        <span class="kw">UPDATE</span> pedidos <span class="kw">SET</span> estado <span class="op">=</span> <span class="str">'entregado'</span>
+        <span class="kw">WHERE</span> id_pedido <span class="op">=</span> NEW.id_pedido;
+    <span class="kw">END IF</span>;
+
+    <span class="cm">-- Si el envío fue despachado → el pedido pasa a "enviado"</span>
+    <span class="kw">IF</span>  NEW.estado_envio <span class="op">=</span> <span class="str">'despachado'</span>
+    <span class="kw">AND</span> OLD.estado_envio <span class="op">!=</span> <span class="str">'despachado'</span> <span class="kw">THEN</span>
+        <span class="kw">UPDATE</span> pedidos <span class="kw">SET</span> estado <span class="op">=</span> <span class="str">'enviado'</span>
+        <span class="kw">WHERE</span> id_pedido <span class="op">=</span> NEW.id_pedido;
+    <span class="kw">END IF</span>;
+<span class="kw">END</span>$$</code></pre>
+      </div>
+    </div>
+
+    <div class="code-card" onclick="toggleCard(this)">
+      <div class="code-card-header">
+        <div class="code-card-title-row">
+          <span class="code-number">05</span>
+          <div>
+            <div class="code-card-title">validacion_items_carrito</div>
+            <div class="code-card-desc">BEFORE INSERT — Bloquea ítems en carritos inactivos o con stock insuficiente</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <span class="code-tag blue">BEFORE INSERT</span>
+          <span class="chevron">▾</span>
+        </div>
+      </div>
+      <div class="code-body">
+        <div class="code-info">
+          <div class="info-item"><div class="info-label">Tabla objetivo</div><div class="info-val">items_carrito</div></div>
+          <div class="info-item"><div class="info-label">Tipo</div><div class="info-val">BEFORE INSERT · FOR EACH ROW</div></div>
+          <div class="info-item"><div class="info-label">Protección</div><div class="info-val">Doble validación: estado del carrito + stock físico disponible antes de agregar ítems</div></div>
+        </div>
+        <pre><code><span class="kw">CREATE TRIGGER</span> <span class="fn">validacion_items_carrito</span>
+<span class="kw">BEFORE INSERT ON</span> items_carrito
+<span class="kw">FOR EACH ROW</span>
+<span class="kw">BEGIN</span>
+    <span class="kw">DECLARE</span> v_estado_carrito <span class="dt">VARCHAR</span>(<span class="nm">20</span>);
+    <span class="kw">DECLARE</span> v_stock_real     <span class="dt">INT</span>;
+
+    <span class="kw">SELECT</span> estado      <span class="kw">INTO</span> v_estado_carrito
+    <span class="kw">FROM</span>  carritos     <span class="kw">WHERE</span> id_carrito <span class="op">=</span> NEW.id_carrito;
+
+    <span class="kw">SELECT</span> stock_actual <span class="kw">INTO</span> v_stock_real
+    <span class="kw">FROM</span>  inventario   <span class="kw">WHERE</span> id_producto <span class="op">=</span> NEW.id_producto;
+
+    <span class="kw">IF</span> v_estado_carrito <span class="op">!=</span> <span class="str">'activo'</span> <span class="kw">THEN</span>
+        <span class="op">SIGNAL SQLSTATE</span> <span class="str">'45000'</span> <span class="kw">SET</span> MESSAGE_TEXT <span class="op">=</span>
+            <span class="str">'Solo se pueden agregar ítems a un carrito activo.'</span>;
+    <span class="kw">END IF</span>;
+
+    <span class="kw">IF</span> v_stock_real <span class="op">&lt;</span> NEW.cantidad <span class="kw">THEN</span>
+        <span class="op">SIGNAL SQLSTATE</span> <span class="str">'45000'</span> <span class="kw">SET</span> MESSAGE_TEXT <span class="op">=</span>
+            <span class="str">'La cantidad supera el stock físico disponible.'</span>;
+    <span class="kw">END IF</span>;
+<span class="kw">END</span>$$</code></pre>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<div class="separator"></div>
+
+<!-- STORED PROCEDURES -->
+<section id="procedures">
+  <div class="section-tag reveal">⬡ Bloque 4 — Sección 3</div>
+  <h2 class="section-title reveal">STORED PROCEDURES</h2>
+  <p class="section-desc reveal">Rutinas almacenadas con lógica de negocio transaccional compleja, manejo de errores con ROLLBACK y validaciones multicapa.</p>
+
+  <div class="code-cards reveal">
+
+    <div class="code-card" onclick="toggleCard(this)">
+      <div class="code-card-header">
+        <div class="code-card-title-row">
+          <span class="code-number">01</span>
+          <div>
+            <div class="code-card-title">registrar_entrada_mercaderia</div>
+            <div class="code-card-desc">Ingresa stock con transacción, valida proveedor y registra movimiento</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <span class="code-tag green">TRANSACCIÓN</span>
+          <span class="chevron">▾</span>
+        </div>
+      </div>
+      <div class="code-body">
+        <div class="code-info">
+          <div class="info-item"><div class="info-label">Parámetros IN</div><div class="info-val">p_id_producto, p_cantidad, p_id_proveedor, p_id_usuario, p_referencia_remito</div></div>
+          <div class="info-item"><div class="info-label">Lógica</div><div class="info-val">START TRANSACTION · UPDATE inventario · INSERT movimientos_stock · COMMIT / ROLLBACK</div></div>
+          <div class="info-item"><div class="info-label">Validaciones</div><div class="info-val">Cantidad > 0 · El producto debe pertenecer al proveedor indicado</div></div>
+        </div>
+        <pre><code><span class="kw">CREATE PROCEDURE</span> <span class="fn">registrar_entrada_mercaderia</span>(
+    <span class="kw">IN</span> p_id_producto       <span class="dt">INT</span>,
+    <span class="kw">IN</span> p_cantidad          <span class="dt">INT</span>,
+    <span class="kw">IN</span> p_id_proveedor      <span class="dt">INT</span>,
+    <span class="kw">IN</span> p_id_usuario        <span class="dt">INT</span>,
+    <span class="kw">IN</span> p_referencia_remito <span class="dt">TEXT</span>
+)
+<span class="kw">BEGIN</span>
+    <span class="kw">DECLARE</span> v_stock_ant  <span class="dt">INT</span>;
+    <span class="kw">DECLARE</span> v_stock_post <span class="dt">INT</span>;
+    <span class="kw">DECLARE</span> v_existe     <span class="dt">INT</span>;
+
+    <span class="kw">DECLARE EXIT HANDLER FOR SQLEXCEPTION</span>
+    <span class="kw">BEGIN</span> <span class="fn">ROLLBACK</span>; <span class="op">SIGNAL SQLSTATE</span> <span class="str">'45000'</span>
+        <span class="kw">SET</span> MESSAGE_TEXT <span class="op">=</span> <span class="str">'Error. Transacción revertida.'</span>;
+    <span class="kw">END</span>;
+
+    <span class="kw">IF</span> p_cantidad <span class="op">&lt;=</span> <span class="nm">0</span> <span class="kw">THEN</span>
+        <span class="op">SIGNAL SQLSTATE</span> <span class="str">'45000'</span>
+            <span class="kw">SET</span> MESSAGE_TEXT <span class="op">=</span> <span class="str">'La cantidad debe ser positiva.'</span>;
+    <span class="kw">END IF</span>;
+
+    <span class="kw">SELECT COUNT</span>(*) <span class="kw">INTO</span> v_existe
+    <span class="kw">FROM</span> productos
+    <span class="kw">WHERE</span> id_producto <span class="op">=</span> p_id_producto <span class="kw">AND</span> id_proveedor <span class="op">=</span> p_id_proveedor;
+
+    <span class="kw">IF</span> v_existe <span class="op">=</span> <span class="nm">0</span> <span class="kw">THEN</span>
+        <span class="op">SIGNAL SQLSTATE</span> <span class="str">'45000'</span>
+            <span class="kw">SET</span> MESSAGE_TEXT <span class="op">=</span> <span class="str">'El producto no pertenece al proveedor indicado.'</span>;
+    <span class="kw">END IF</span>;
+
+    <span class="fn">START TRANSACTION</span>;
+    <span class="kw">SELECT</span> stock_actual <span class="kw">INTO</span> v_stock_ant
+    <span class="kw">FROM</span>  inventario <span class="kw">WHERE</span> id_producto <span class="op">=</span> p_id_producto <span class="kw">FOR UPDATE</span>;
+
+    <span class="kw">SET</span> v_stock_post <span class="op">=</span> v_stock_ant <span class="op">+</span> p_cantidad;
+
+    <span class="kw">UPDATE</span> inventario <span class="kw">SET</span> stock_actual <span class="op">=</span> v_stock_post
+    <span class="kw">WHERE</span> id_producto <span class="op">=</span> p_id_producto;
+
+    <span class="kw">INSERT INTO</span> movimientos_stock
+        (id_producto, tipo_movimiento, cantidad,
+         stock_anterior, stock_posterior, referencia, id_usuario)
+    <span class="kw">VALUES</span>
+        (p_id_producto, <span class="str">'entrada'</span>, p_cantidad,
+         v_stock_ant, v_stock_post, p_referencia_remito, p_id_usuario);
+
+    <span class="fn">COMMIT</span>;
+<span class="kw">END</span>$$</code></pre>
+      </div>
+    </div>
+
+    <div class="code-card" onclick="toggleCard(this)">
+      <div class="code-card-header">
+        <div class="code-card-title-row">
+          <span class="code-number">02</span>
+          <div>
+            <div class="code-card-title">aplicar_cupon_promocional</div>
+            <div class="code-card-desc">Valida y aplica un cupón a un pedido, controlando uso previo del cliente</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <span class="code-tag green">TRANSACCIÓN</span>
+          <span class="chevron">▾</span>
+        </div>
+      </div>
+      <div class="code-body">
+        <div class="code-info">
+          <div class="info-item"><div class="info-label">Parámetros IN</div><div class="info-val">p_id_pedido, p_codigo, p_id_cliente</div></div>
+          <div class="info-item"><div class="info-label">Lógica</div><div class="info-val">Verifica vigencia del cupón · Chequea uso previo del cliente · Calcula y aplica descuento</div></div>
+          <div class="info-item"><div class="info-label">Cálculo</div><div class="info-val">descuento = ROUND(subtotal * porcentaje / 100, 2) · total = subtotal - descuento</div></div>
+        </div>
+        <pre><code><span class="kw">CREATE PROCEDURE</span> <span class="fn">aplicar_cupon_promocional</span>(
+    <span class="kw">IN</span> p_id_pedido <span class="dt">INT</span>,
+    <span class="kw">IN</span> p_codigo    <span class="dt">VARCHAR</span>(<span class="nm">50</span>),
+    <span class="kw">IN</span> p_id_cliente <span class="dt">INT</span>
+)
+<span class="kw">BEGIN</span>
+    <span class="kw">DECLARE</span> v_id_cupon    <span class="dt">INT</span>;
+    <span class="kw">DECLARE</span> v_porcentaje  <span class="dt">DECIMAL</span>(<span class="nm">5</span>,<span class="nm">2</span>);
+    <span class="kw">DECLARE</span> v_subtotal    <span class="dt">DECIMAL</span>(<span class="nm">12</span>,<span class="nm">2</span>);
+    <span class="kw">DECLARE</span> v_descuento   <span class="dt">DECIMAL</span>(<span class="nm">12</span>,<span class="nm">2</span>);
+    <span class="kw">DECLARE</span> v_usos_previos <span class="dt">INT</span>;
+
+    <span class="kw">SELECT</span> id_cupon, porcentaje_descuento
+    <span class="kw">INTO</span>  v_id_cupon, v_porcentaje
+    <span class="kw">FROM</span>  cupones_descuento
+    <span class="kw">WHERE</span> codigo_promocional <span class="op">=</span> p_codigo
+      <span class="kw">AND</span> estado <span class="op">=</span> <span class="str">'activo'</span>
+      <span class="kw">AND</span> fecha_vencimiento <span class="op">&gt;=</span> <span class="fn">CURRENT_DATE</span>;
+
+    <span class="kw">IF</span> v_id_cupon <span class="kw">IS NULL</span> <span class="kw">THEN</span>
+        <span class="op">SIGNAL SQLSTATE</span> <span class="str">'45000'</span>
+            <span class="kw">SET</span> MESSAGE_TEXT <span class="op">=</span> <span class="str">'Cupón inválido, inactivo o vencido.'</span>;
+    <span class="kw">END IF</span>;
+
+    <span class="kw">SELECT COUNT</span>(*) <span class="kw">INTO</span> v_usos_previos
+    <span class="kw">FROM</span> uso_cupones
+    <span class="kw">WHERE</span> id_cupon <span class="op">=</span> v_id_cupon <span class="kw">AND</span> id_cliente <span class="op">=</span> p_id_cliente;
+
+    <span class="kw">IF</span> v_usos_previos <span class="op">&gt;</span> <span class="nm">0</span> <span class="kw">THEN</span>
+        <span class="op">SIGNAL SQLSTATE</span> <span class="str">'45000'</span>
+            <span class="kw">SET</span> MESSAGE_TEXT <span class="op">=</span> <span class="str">'El cliente ya redimió este cupón.'</span>;
+    <span class="kw">END IF</span>;
+
+    <span class="fn">START TRANSACTION</span>;
+    <span class="kw">SELECT</span> subtotal <span class="kw">INTO</span> v_subtotal
+    <span class="kw">FROM</span>  pedidos <span class="kw">WHERE</span> id_pedido <span class="op">=</span> p_id_pedido <span class="kw">FOR UPDATE</span>;
+
+    <span class="kw">SET</span> v_descuento <span class="op">=</span> <span class="fn">ROUND</span>((v_subtotal <span class="op">*</span> v_porcentaje) <span class="op">/</span> <span class="nm">100</span>, <span class="nm">2</span>);
+
+    <span class="kw">UPDATE</span> pedidos <span class="kw">SET</span>
+        descuento <span class="op">=</span> v_descuento,
+        total     <span class="op">=</span> subtotal <span class="op">-</span> v_descuento
+    <span class="kw">WHERE</span> id_pedido <span class="op">=</span> p_id_pedido;
+
+    <span class="kw">INSERT INTO</span> uso_cupones (id_cupon, id_pedido, id_cliente)
+    <span class="kw">VALUES</span> (v_id_cupon, p_id_pedido, p_id_cliente);
+    <span class="fn">COMMIT</span>;
+<span class="kw">END</span>$$</code></pre>
+      </div>
+    </div>
+
+    <div class="code-card" onclick="toggleCard(this)">
+      <div class="code-card-header">
+        <div class="code-card-title-row">
+          <span class="code-number">03</span>
+          <div>
+            <div class="code-card-title">generar_despacho_logistico</div>
+            <div class="code-card-desc">Crea el seguimiento de envío solo si el pago está aprobado</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <span class="code-tag green">TRANSACCIÓN</span>
+          <span class="chevron">▾</span>
+        </div>
+      </div>
+      <div class="code-body">
+        <div class="code-info">
+          <div class="info-item"><div class="info-label">Parámetros IN</div><div class="info-val">p_id_pedido, p_id_empresa</div></div>
+          <div class="info-item"><div class="info-label">Lógica</div><div class="info-val">Verifica estado del pedido y aprobación del pago · Genera código tracking único · Crea registro en seguimiento_envios</div></div>
+          <div class="info-item"><div class="info-label">Tracking</div><div class="info-val">CONCAT('TRACK-', empresa, '-', año, '-', LPAD(id_pedido, 6, '0'))</div></div>
+        </div>
+        <pre><code><span class="kw">CREATE PROCEDURE</span> <span class="fn">generar_despacho_logistico</span>(
+    <span class="kw">IN</span> p_id_pedido  <span class="dt">INT</span>,
+    <span class="kw">IN</span> p_id_empresa <span class="dt">INT</span>
+)
+<span class="kw">BEGIN</span>
+    <span class="kw">DECLARE</span> v_estado_pedido  <span class="dt">VARCHAR</span>(<span class="nm">20</span>);
+    <span class="kw">DECLARE</span> v_estado_pago    <span class="dt">VARCHAR</span>(<span class="nm">20</span>);
+    <span class="kw">DECLARE</span> v_codigo_tracking <span class="dt">VARCHAR</span>(<span class="nm">100</span>);
+
+    <span class="kw">SELECT</span> estado <span class="kw">INTO</span> v_estado_pedido
+    <span class="kw">FROM</span> pedidos <span class="kw">WHERE</span> id_pedido <span class="op">=</span> p_id_pedido;
+
+    <span class="kw">SELECT</span> estado <span class="kw">INTO</span> v_estado_pago
+    <span class="kw">FROM</span> pagos <span class="kw">WHERE</span> id_pedido <span class="op">=</span> p_id_pedido <span class="kw">LIMIT</span> <span class="nm">1</span>;
+
+    <span class="kw">IF</span> v_estado_pedido <span class="kw">IN</span> (<span class="str">'cancelado'</span>, <span class="str">'entregado'</span>) <span class="kw">THEN</span>
+        <span class="op">SIGNAL SQLSTATE</span> <span class="str">'45000'</span>
+            <span class="kw">SET</span> MESSAGE_TEXT <span class="op">=</span> <span class="str">'Estado final: no admite despacho.'</span>;
+    <span class="kw">END IF</span>;
+
+    <span class="kw">IF</span> v_estado_pago <span class="op">!=</span> <span class="str">'aprobado'</span> <span class="kw">THEN</span>
+        <span class="op">SIGNAL SQLSTATE</span> <span class="str">'45000'</span>
+            <span class="kw">SET</span> MESSAGE_TEXT <span class="op">=</span> <span class="str">'Pago no aprobado. Logística bloqueada.'</span>;
+    <span class="kw">END IF</span>;
+
+    <span class="fn">START TRANSACTION</span>;
+    <span class="kw">SET</span> v_codigo_tracking <span class="op">=</span> <span class="fn">CONCAT</span>(
+        <span class="str">'TRACK-'</span>, p_id_empresa, <span class="str">'-'</span>,
+        <span class="fn">YEAR</span>(<span class="fn">CURRENT_DATE</span>), <span class="str">'-'</span>,
+        <span class="fn">LPAD</span>(p_id_pedido, <span class="nm">6</span>, <span class="str">'0'</span>)
+    );
+
+    <span class="kw">INSERT INTO</span> seguimiento_envios
+        (id_pedido, id_empresa, codigo_tracking, estado_envio)
+    <span class="kw">VALUES</span>
+        (p_id_pedido, p_id_empresa, v_codigo_tracking, <span class="str">'en_preparacion'</span>);
+
+    <span class="kw">UPDATE</span> pedidos <span class="kw">SET</span> estado <span class="op">=</span> <span class="str">'en_preparacion'</span>
+    <span class="kw">WHERE</span> id_pedido <span class="op">=</span> p_id_pedido;
+    <span class="fn">COMMIT</span>;
+<span class="kw">END</span>$$</code></pre>
+      </div>
+    </div>
+
+    <div class="code-card" onclick="toggleCard(this)">
+      <div class="code-card-header">
+        <div class="code-card-title-row">
+          <span class="code-number">04</span>
+          <div>
+            <div class="code-card-title">amortizar_deuda_ctacte</div>
+            <div class="code-card-desc">Registra un pago parcial en la cuenta corriente de un cliente mayorista</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <span class="code-tag green">TRANSACCIÓN</span>
+          <span class="chevron">▾</span>
+        </div>
+      </div>
+      <div class="code-body">
+        <div class="code-info">
+          <div class="info-item"><div class="info-label">Parámetros IN</div><div class="info-val">p_id_cliente, p_monto_abonado, p_referencia_bancaria</div></div>
+          <div class="info-item"><div class="info-label">Restricciones</div><div class="info-val">Solo mayoristas · Monto > 0 · No se aceptan pagos superiores a la deuda actual</div></div>
+          <div class="info-item"><div class="info-label">Lógica</div><div class="info-val">Obtiene saldo más reciente · Calcula saldo posterior · Inserta movimiento tipo "pago"</div></div>
+        </div>
+        <pre><code><span class="kw">CREATE PROCEDURE</span> <span class="fn">amortizar_deuda_ctacte</span>(
+    <span class="kw">IN</span> p_id_cliente         <span class="dt">INT</span>,
+    <span class="kw">IN</span> p_monto_abonado      <span class="dt">DECIMAL</span>(<span class="nm">12</span>,<span class="nm">2</span>),
+    <span class="kw">IN</span> p_referencia_bancaria <span class="dt">TEXT</span>
+)
+<span class="kw">BEGIN</span>
+    <span class="kw">DECLARE</span> v_tipo_cliente    <span class="dt">VARCHAR</span>(<span class="nm">20</span>);
+    <span class="kw">DECLARE</span> v_saldo_anterior  <span class="dt">DECIMAL</span>(<span class="nm">12</span>,<span class="nm">2</span>);
+    <span class="kw">DECLARE</span> v_saldo_posterior <span class="dt">DECIMAL</span>(<span class="nm">12</span>,<span class="nm">2</span>);
+
+    <span class="kw">SELECT</span> tipo_cliente <span class="kw">INTO</span> v_tipo_cliente
+    <span class="kw">FROM</span> clientes <span class="kw">WHERE</span> id_cliente <span class="op">=</span> p_id_cliente;
+
+    <span class="kw">IF</span> v_tipo_cliente <span class="op">!=</span> <span class="str">'mayorista'</span> <span class="kw">THEN</span>
+        <span class="op">SIGNAL SQLSTATE</span> <span class="str">'45000'</span>
+            <span class="kw">SET</span> MESSAGE_TEXT <span class="op">=</span> <span class="str">'Operación exclusiva para clientes Mayoristas.'</span>;
+    <span class="kw">END IF</span>;
+
+    <span class="fn">START TRANSACTION</span>;
+    <span class="kw">SELECT</span> saldo_posterior <span class="kw">INTO</span> v_saldo_anterior
+    <span class="kw">FROM</span>  cuenta_corriente
+    <span class="kw">WHERE</span> id_cliente <span class="op">=</span> p_id_cliente
+    <span class="kw">ORDER BY</span> fecha <span class="kw">DESC</span> <span class="kw">LIMIT</span> <span class="nm">1</span> <span class="kw">FOR UPDATE</span>;
+
+    <span class="kw">SET</span> v_saldo_posterior <span class="op">=</span>
+        <span class="fn">COALESCE</span>(v_saldo_anterior, <span class="nm">0</span>) <span class="op">-</span> p_monto_abonado;
+
+    <span class="kw">IF</span> v_saldo_posterior <span class="op">&lt;</span> <span class="nm">0</span> <span class="kw">THEN</span>
+        <span class="op">SIGNAL SQLSTATE</span> <span class="str">'45000'</span>
+            <span class="kw">SET</span> MESSAGE_TEXT <span class="op">=</span> <span class="str">'El pago supera la deuda actual.'</span>;
+    <span class="kw">END IF</span>;
+
+    <span class="kw">INSERT INTO</span> cuenta_corriente
+        (id_cliente, tipo_movimiento, monto,
+         saldo_anterior, saldo_posterior, descripcion)
+    <span class="kw">VALUES</span>
+        (p_id_cliente, <span class="str">'pago'</span>, p_monto_abonado,
+         v_saldo_anterior, v_saldo_posterior, p_referencia_bancaria);
+    <span class="fn">COMMIT</span>;
+<span class="kw">END</span>$$</code></pre>
+      </div>
+    </div>
+
+    <div class="code-card" onclick="toggleCard(this)">
+      <div class="code-card-header">
+        <div class="code-card-title-row">
+          <span class="code-number">05</span>
+          <div>
+            <div class="code-card-title">convertir_carrito_a_pedido</div>
+            <div class="code-card-desc">Convierte un carrito activo en pedido con pago, en una sola transacción atómica</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <span class="code-tag green">TRANSACCIÓN</span>
+          <span class="chevron">▾</span>
+        </div>
+      </div>
+      <div class="code-body">
+        <div class="code-info">
+          <div class="info-item"><div class="info-label">Parámetros IN</div><div class="info-val">p_id_usuario, p_id_metodo_pago, p_metodo_envio, p_direccion</div></div>
+          <div class="info-item"><div class="info-label">Flujo atómico</div><div class="info-val">Bloquea carrito → calcula subtotal → genera pedido → copia ítems → crea pago → cierra carrito</div></div>
+          <div class="info-item"><div class="info-label">Número de pedido</div><div class="info-val">NS-{año}-{rand 99999} — único por transacción</div></div>
+        </div>
+        <pre><code><span class="kw">CREATE PROCEDURE</span> <span class="fn">convertir_carrito_a_pedido</span>(
+    <span class="kw">IN</span> p_id_usuario     <span class="dt">INT</span>,
+    <span class="kw">IN</span> p_id_metodo_pago <span class="dt">INT</span>,
+    <span class="kw">IN</span> p_metodo_envio   <span class="dt">VARCHAR</span>(<span class="nm">30</span>),
+    <span class="kw">IN</span> p_direccion      <span class="dt">TEXT</span>
+)
+<span class="kw">BEGIN</span>
+    <span class="kw">DECLARE</span> v_id_carrito     <span class="dt">INT</span>;
+    <span class="kw">DECLARE</span> v_id_pedido      <span class="dt">INT</span>;
+    <span class="kw">DECLARE</span> v_subtotal_global <span class="dt">DECIMAL</span>(<span class="nm">12</span>,<span class="nm">2</span>);
+    <span class="kw">DECLARE</span> v_nro_pedido     <span class="dt">VARCHAR</span>(<span class="nm">30</span>);
+
+    <span class="fn">START TRANSACTION</span>;
+
+    <span class="kw">SELECT</span> id_carrito <span class="kw">INTO</span> v_id_carrito
+    <span class="kw">FROM</span>  carritos
+    <span class="kw">WHERE</span> id_usuario <span class="op">=</span> p_id_usuario <span class="kw">AND</span> estado <span class="op">=</span> <span class="str">'activo'</span>
+    <span class="kw">ORDER BY</span> fecha_creacion <span class="kw">DESC LIMIT</span> <span class="nm">1</span> <span class="kw">FOR UPDATE</span>;
+
+    <span class="kw">SELECT</span> <span class="fn">COALESCE</span>(<span class="fn">SUM</span>(cantidad <span class="op">*</span> precio_unitario), <span class="nm">0</span>)
+    <span class="kw">INTO</span>   v_subtotal_global
+    <span class="kw">FROM</span>   items_carrito
+    <span class="kw">WHERE</span>  id_carrito <span class="op">=</span> v_id_carrito;
+
+    <span class="kw">SET</span> v_nro_pedido <span class="op">=</span> <span class="fn">CONCAT</span>(<span class="str">'NS-'</span>,
+        <span class="fn">DATE_FORMAT</span>(<span class="fn">CURRENT_DATE</span>, <span class="str">'%Y'</span>), <span class="str">'-'</span>,
+        <span class="fn">FLOOR</span>(<span class="fn">RAND</span>() <span class="op">*</span> <span class="nm">99999</span>));
+
+    <span class="kw">INSERT INTO</span> pedidos
+        (id_cliente, numero_pedido, estado, subtotal, descuento, total,
+         metodo_envio, direccion_envio)
+    <span class="kw">VALUES</span>
+        (p_id_usuario, v_nro_pedido, <span class="str">'pendiente'</span>,
+         v_subtotal_global, <span class="nm">0</span>, v_subtotal_global,
+         p_metodo_envio, p_direccion);
+
+    <span class="kw">SET</span> v_id_pedido <span class="op">=</span> <span class="fn">LAST_INSERT_ID</span>();
+
+    <span class="cm">-- Copia masiva de ítems del carrito al detalle del pedido</span>
+    <span class="kw">INSERT INTO</span> detalle_pedido
+        (id_pedido, id_producto, cantidad, precio_unitario, subtotal, descuento)
+    <span class="kw">SELECT</span> v_id_pedido, id_producto, cantidad,
+           precio_unitario, (cantidad <span class="op">*</span> precio_unitario), <span class="nm">0</span>
+    <span class="kw">FROM</span>  items_carrito <span class="kw">WHERE</span> id_carrito <span class="op">=</span> v_id_carrito;
+
+    <span class="kw">INSERT INTO</span> pagos (id_pedido, id_metodo, monto, estado)
+    <span class="kw">VALUES</span> (v_id_pedido, p_id_metodo_pago, v_subtotal_global, <span class="str">'pendiente'</span>);
+
+    <span class="kw">UPDATE</span> carritos <span class="kw">SET</span> estado <span class="op">=</span> <span class="str">'convertido'</span>
+    <span class="kw">WHERE</span> id_carrito <span class="op">=</span> v_id_carrito;
+
+    <span class="fn">COMMIT</span>;
+<span class="kw">END</span>$$</code></pre>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<div class="separator"></div>
+
+<!-- NORMALIZACION -->
+<section id="normalizacion">
+  <div class="section-tag reveal">⬡ Fundamentación Teórica</div>
+  <h2 class="section-title reveal">NORMALIZACIÓN</h2>
+  <p class="section-desc reveal">La base de datos NexoSport está diseñada cumpliendo las tres primeras formas normales (1FN, 2FN, 3FN), garantizando consistencia y eliminación de redundancias.</p>
+  <div class="norm-grid reveal">
+    <div class="norm-card">
+      <div class="norm-nf">1FN</div>
+      <div class="norm-title">Primera Forma Normal</div>
+      <div class="norm-desc">Todos los atributos contienen valores atómicos e indivisibles. No existen grupos repetitivos ni atributos multivaluados.</div>
+      <div class="norm-check">
+        <span>Cada columna almacena un único valor</span>
+        <span>Todas las tablas tienen clave primaria definida</span>
+        <span>No hay listas ni conjuntos dentro de campos</span>
+        <span>El campo <code style="color:var(--accent2);font-size:0.78rem">datos_extra JSON</code> en pagos es atómico para el motor</span>
+      </div>
+    </div>
+    <div class="norm-card">
+      <div class="norm-nf">2FN</div>
+      <div class="norm-title">Segunda Forma Normal</div>
+      <div class="norm-desc">Cumple 1FN y todo atributo no clave depende completamente de la clave primaria entera. Sin dependencias parciales.</div>
+      <div class="norm-check">
+        <span>Tablas de herencia (clientes, vendedores, admins) usan PK = FK a usuarios</span>
+        <span>precios_por_tipo: clave compuesta (producto + tipo_cliente + cantidad)</span>
+        <span>detalle_pedido: cada campo depende del ítem completo, no solo del pedido</span>
+        <span>items_carrito: UNIQUE (id_carrito, id_producto) previene duplicados</span>
+      </div>
+    </div>
+    <div class="norm-card">
+      <div class="norm-nf">3FN</div>
+      <div class="norm-title">Tercera Forma Normal</div>
+      <div class="norm-desc">Cumple 2FN y no existen dependencias transitivas entre atributos no clave. Cada dato depende solo de su PK.</div>
+      <div class="norm-check">
+        <span>Proveedores separados de productos: no se repite nombre/CUIT en cada producto</span>
+        <span>Categorías en tabla propia: no hay datos de categoría en productos</span>
+        <span>Empresas de transporte separadas de seguimiento_envios</span>
+        <span>Métodos de pago normalizados en metodos_pago, referenciados por FK</span>
+      </div>
+    </div>
+  </div>
+
+  <div style="margin-top:2.5rem; background:var(--bg2); border:1px solid var(--border); border-radius:12px; padding:1.5rem; reveal">
+    <div style="font-size:0.65rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.15em;margin-bottom:1rem">Conceptos clave para la evaluación</div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem">
+      <div>
+        <div style="font-size:0.72rem;font-weight:700;color:var(--accent);margin-bottom:6px">Clave Primaria (PK)</div>
+        <div style="font-size:0.8rem;color:var(--muted);line-height:1.6">Identifica unívocamente cada fila. Nunca nula. Todas las tablas la tienen declarada con AUTO_INCREMENT o como PK natural.</div>
+      </div>
+      <div>
+        <div style="font-size:0.72rem;font-weight:700;color:var(--accent2);margin-bottom:6px">Clave Foránea (FK)</div>
+        <div style="font-size:0.8rem;color:var(--muted);line-height:1.6">Garantiza integridad referencial. Usamos ON DELETE CASCADE en relaciones donde la entidad hija no tiene sentido sin la padre.</div>
+      </div>
+      <div>
+        <div style="font-size:0.72rem;font-weight:700;color:var(--success);margin-bottom:6px">Índices</div>
+        <div style="font-size:0.8rem;color:var(--muted);line-height:1.6">Se crearon índices explícitos en columnas de búsqueda frecuente: email, estado, id_categoria, id_cliente, fecha, código de tracking.</div>
+      </div>
+      <div>
+        <div style="font-size:0.72rem;font-weight:700;color:var(--warning);margin-bottom:6px">Restricciones CHECK</div>
+        <div style="font-size:0.8rem;color:var(--muted);line-height:1.6">Aplicadas en campos de dominio cerrado: estado, tipo_cliente, tipo_movimiento, calificacion (1–5), porcentaje_descuento (>0 y ≤100).</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="separator"></div>
+
+<!-- DDL / DML -->
+<section id="ddl-dml">
+  <div class="section-tag reveal">⬡ Bloque 3</div>
+  <h2 class="section-title reveal">DDL / DML</h2>
+  <p class="section-desc reveal">Comandos de definición y manipulación de datos utilizados en el proyecto. DDL modifica la estructura; DML opera sobre los datos.</p>
+
+  <div class="tabs-nav reveal">
+    <button class="tab-btn active" onclick="switchTab(event,'ddl')">DDL — Definición</button>
+    <button class="tab-btn" onclick="switchTab(event,'dml')">DML — Manipulación</button>
+  </div>
+
+  <div id="tab-ddl" class="tab-panel active">
+    <div class="code-cards">
+
+      <div class="code-card" onclick="toggleCard(this)">
+        <div class="code-card-header">
+          <div class="code-card-title-row">
+            <span class="code-number" style="color:var(--accent)">ALTER</span>
+            <div>
+              <div class="code-card-title">ALTER TABLE — Modificar estructura</div>
+              <div class="code-card-desc">Agregar columnas, restricciones y comentarios a tablas existentes</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center">
+            <span class="code-tag">DDL</span><span class="chevron">▾</span>
+          </div>
+        </div>
+        <div class="code-body">
+          <pre><code><span class="cm">-- Agregar columna para auditoría de compras del cliente</span>
+<span class="kw">ALTER TABLE</span> clientes
+    <span class="kw">ADD COLUMN</span> fecha_ultima_compra <span class="dt">DATE</span>;
+
+<span class="cm">-- Restricción: el límite de crédito nunca puede ser negativo</span>
+<span class="kw">ALTER TABLE</span> clientes
+    <span class="kw">ADD CONSTRAINT</span> chk_limite_credito_positivo
+        <span class="kw">CHECK</span> (limite_credito <span class="op">&gt;=</span> <span class="nm">0</span>);
+
+<span class="cm">-- Agregar comentario a tabla para documentación interna</span>
+<span class="kw">ALTER TABLE</span> productos
+    COMMENT <span class="op">=</span> <span class="str">'Catálogo centralizado de artículos deportivos de NexoSport'</span>;
+
+<span class="cm">-- Modificar tipo + agregar comentario de columna</span>
+<span class="kw">ALTER TABLE</span> productos
+    <span class="kw">MODIFY COLUMN</span> precio_base <span class="dt">DECIMAL</span>(<span class="nm">12</span>,<span class="nm">2</span>) <span class="kw">NOT NULL</span>
+        COMMENT <span class="str">'Precio base minorista sin descuentos'</span>;</code></pre>
+        </div>
+      </div>
+
+      <div class="code-card" onclick="toggleCard(this)">
+        <div class="code-card-header">
+          <div class="code-card-title-row">
+            <span class="code-number" style="color:var(--accent)">INDEX</span>
+            <div>
+              <div class="code-card-title">CREATE INDEX — Optimización de consultas</div>
+              <div class="code-card-desc">Índices compuestos y simples para acelerar búsquedas frecuentes</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center">
+            <span class="code-tag">DDL</span><span class="chevron">▾</span>
+          </div>
+        </div>
+        <div class="code-body">
+          <pre><code><span class="cm">-- Índice compuesto para búsquedas por fecha y estado de pedido</span>
+<span class="kw">CREATE INDEX</span> pedidos_fecha_estado
+    <span class="kw">ON</span> pedidos(fecha, estado);
+
+<span class="cm">-- Índice para localizar códigos de tracking rápidamente</span>
+<span class="kw">CREATE INDEX</span> seguimiento_codigo
+    <span class="kw">ON</span> seguimiento_envios(codigo_tracking);</code></pre>
+        </div>
+      </div>
+
+      <div class="code-card" onclick="toggleCard(this)">
+        <div class="code-card-header">
+          <div class="code-card-title-row">
+            <span class="code-number" style="color:var(--danger)">DROP</span>
+            <div>
+              <div class="code-card-title">DROP TABLE — Eliminación de tablas</div>
+              <div class="code-card-desc">Demostración de eliminación de tabla temporal de reportes</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center">
+            <span class="code-tag">DDL</span><span class="chevron">▾</span>
+          </div>
+        </div>
+        <div class="code-body">
+          <pre><code><span class="cm">-- Crear tabla temporal para reportes mensuales</span>
+<span class="kw">CREATE TABLE</span> tmp_reporte_mensual (
+    id_reporte   <span class="dt">INT AUTO_INCREMENT PRIMARY KEY</span>,
+    fecha_generado <span class="dt">TIMESTAMP DEFAULT CURRENT_TIMESTAMP</span>,
+    total_ventas  <span class="dt">DECIMAL</span>(<span class="nm">12</span>,<span class="nm">2</span>)
+);
+
+<span class="cm">-- Eliminar la tabla temporal una vez procesada</span>
+<span class="kw">DROP TABLE</span> tmp_reporte_mensual;</code></pre>
+        </div>
+      </div>
+
+      <div class="code-card" onclick="toggleCard(this)">
+        <div class="code-card-header">
+          <div class="code-card-title-row">
+            <span class="code-number" style="color:var(--danger)">TRUNCATE</span>
+            <div>
+              <div class="code-card-title">TRUNCATE — Vaciado rápido de tabla</div>
+              <div class="code-card-desc">Vacía una tabla sin eliminar su estructura (más rápido que DELETE *)</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center">
+            <span class="code-tag">DDL</span><span class="chevron">▾</span>
+          </div>
+        </div>
+        <div class="code-body">
+          <pre><code><span class="cm">-- Crear tabla de logs de auditoría</span>
+<span class="kw">CREATE TABLE</span> log_auditoria (
+    id_log      <span class="dt">INT AUTO_INCREMENT PRIMARY KEY</span>,
+    descripcion <span class="dt">TEXT</span>
+);
+
+<span class="cm">-- Insertar registros de prueba</span>
+<span class="kw">INSERT INTO</span> log_auditoria (descripcion) <span class="kw">VALUES</span>
+    (<span class="str">'Inicio de mantenimiento'</span>),
+    (<span class="str">'Actualización de catálogo'</span>);
+
+<span class="cm">-- Vaciar la tabla instantáneamente (resetea AUTO_INCREMENT)</span>
+<span class="kw">TRUNCATE TABLE</span> log_auditoria;
+
+<span class="cm">-- Eliminar la tabla de logs</span>
+<span class="kw">DROP TABLE</span> log_auditoria;</code></pre>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div id="tab-dml" class="tab-panel">
+    <div class="code-cards">
+
+      <div class="code-card" onclick="toggleCard(this)">
+        <div class="code-card-header">
+          <div class="code-card-title-row">
+            <span class="code-number" style="color:var(--accent2)">SELECT</span>
+            <div>
+              <div class="code-card-title">SELECT — Consultas de datos</div>
+              <div class="code-card-desc">Tres consultas con JOINs múltiples, GROUP BY y filtros de negocio</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center">
+            <span class="code-tag blue">DML</span><span class="chevron">▾</span>
+          </div>
+        </div>
+        <div class="code-body">
+          <pre><code><span class="cm">-- A: Estado de envíos activos en tiempo real</span>
+<span class="kw">SELECT</span>
+    ped.numero_pedido,
+    <span class="fn">CONCAT</span>(u.nombre, <span class="str">' '</span>, u.apellido) <span class="kw">AS</span> cliente,
+    emp.nombre                          <span class="kw">AS</span> empresa_transporte,
+    seg.codigo_tracking,
+    seg.estado_envio,
+    ped.metodo_envio
+<span class="kw">FROM</span> pedidos ped
+<span class="kw">INNER JOIN</span> clientes cl               <span class="kw">ON</span> ped.id_cliente <span class="op">=</span> cl.id_cliente
+<span class="kw">INNER JOIN</span> usuarios u                <span class="kw">ON</span> cl.id_cliente  <span class="op">=</span> u.id_usuario
+<span class="kw">INNER JOIN</span> seguimiento_envios seg    <span class="kw">ON</span> ped.id_pedido  <span class="op">=</span> seg.id_pedido
+<span class="kw">INNER JOIN</span> empresas_transporte emp   <span class="kw">ON</span> seg.id_empresa <span class="op">=</span> emp.id_empresa
+<span class="kw">WHERE</span> ped.estado <span class="kw">NOT IN</span> (<span class="str">'entregado'</span>, <span class="str">'cancelado'</span>)
+<span class="kw">ORDER BY</span> ped.fecha <span class="kw">DESC</span>;
+
+<span class="cm">-- B: Impacto de cupones de descuento en ventas</span>
+<span class="kw">SELECT</span>
+    cup.codigo_promocional,
+    cup.porcentaje_descuento,
+    <span class="fn">COUNT</span>(uso.id_uso)       <span class="kw">AS</span> veces_utilizado,
+    <span class="fn">SUM</span>(ped.descuento)      <span class="kw">AS</span> total_dinero_descontado,
+    <span class="fn">SUM</span>(ped.total)          <span class="kw">AS</span> total_ingresos_generados
+<span class="kw">FROM</span> cupones_descuento cup
+<span class="kw">LEFT JOIN</span> uso_cupones uso <span class="kw">ON</span> cup.id_cupon  <span class="op">=</span> uso.id_cupon
+<span class="kw">LEFT JOIN</span> pedidos ped     <span class="kw">ON</span> uso.id_pedido <span class="op">=</span> ped.id_pedido
+<span class="kw">GROUP BY</span>  cup.id_cupon, cup.codigo_promocional, cup.porcentaje_descuento
+<span class="kw">ORDER BY</span>  veces_utilizado <span class="kw">DESC</span>;
+
+<span class="cm">-- C: Productos activos con stock por debajo del mínimo</span>
+<span class="kw">SELECT</span>
+    p.nombre    <span class="kw">AS</span> producto,
+    c.nombre    <span class="kw">AS</span> categoria,
+    prov.nombre <span class="kw">AS</span> proveedor,
+    i.stock_actual,
+    p.precio_base
+<span class="kw">FROM</span> productos p
+<span class="kw">INNER JOIN</span> categorias c      <span class="kw">ON</span> p.id_categoria  <span class="op">=</span> c.id_categoria
+<span class="kw">LEFT JOIN</span>  proveedores prov  <span class="kw">ON</span> p.id_proveedor   <span class="op">=</span> prov.id_proveedor
+<span class="kw">INNER JOIN</span> inventario i      <span class="kw">ON</span> p.id_producto    <span class="op">=</span> i.id_producto
+<span class="kw">WHERE</span> p.estado <span class="op">=</span> <span class="str">'activo'</span>
+  <span class="kw">AND</span> i.stock_actual <span class="op">&lt;</span> i.stock_minimo;</code></pre>
+        </div>
+      </div>
+
+      <div class="code-card" onclick="toggleCard(this)">
+        <div class="code-card-header">
+          <div class="code-card-title-row">
+            <span class="code-number" style="color:var(--success)">INSERT</span>
+            <div>
+              <div class="code-card-title">INSERT — Inserción de registros</div>
+              <div class="code-card-desc">Nueva empresa de transporte + producto con inventario usando LAST_INSERT_ID()</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center">
+            <span class="code-tag blue">DML</span><span class="chevron">▾</span>
+          </div>
+        </div>
+        <div class="code-body">
+          <pre><code><span class="cm">-- Insertar nueva empresa logística</span>
+<span class="kw">INSERT INTO</span> empresas_transporte (nombre, telefono, email_contacto)
+<span class="kw">VALUES</span> (<span class="str">'Transportes Cuyo Express'</span>, <span class="str">'0810-555-8899'</span>,
+         <span class="str">'contacto@cuyoexpress.com.ar'</span>);
+
+<span class="cm">-- Insertar nuevo producto</span>
+<span class="kw">INSERT INTO</span> productos
+    (nombre, descripcion, marca, color, precio_base, estado,
+     id_categoria, id_proveedor)
+<span class="kw">VALUES</span>
+    (<span class="str">'Zapatillas Running'</span>, <span class="str">'Calzado ligero'</span>, <span class="str">'Nike'</span>, <span class="str">'Negro'</span>,
+     <span class="nm">145000.00</span>, <span class="str">'activo'</span>, <span class="nm">1</span>, <span class="nm">1</span>);
+
+<span class="cm">-- Insertar su inventario usando el ID recién generado</span>
+<span class="kw">INSERT INTO</span> inventario (id_producto, stock_actual, stock_minimo, ubicacion)
+<span class="kw">VALUES</span> (<span class="fn">LAST_INSERT_ID</span>(), <span class="nm">15</span>, <span class="nm">3</span>, <span class="str">'Góndola A3'</span>);</code></pre>
+        </div>
+      </div>
+
+      <div class="code-card" onclick="toggleCard(this)">
+        <div class="code-card-header">
+          <div class="code-card-title-row">
+            <span class="code-number" style="color:var(--warning)">UPDATE</span>
+            <div>
+              <div class="code-card-title">UPDATE — Actualización de registros</div>
+              <div class="code-card-desc">Ajuste inflacionario de precios por categoría + avance de estado logístico</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center">
+            <span class="code-tag blue">DML</span><span class="chevron">▾</span>
+          </div>
+        </div>
+        <div class="code-body">
+          <pre><code><span class="cm">-- Actualizar precios base con ajuste inflacionario del 12%</span>
+<span class="cm">-- aplicado a toda la categoría de Natación (id = 5)</span>
+<span class="kw">UPDATE</span> productos
+<span class="kw">SET</span>    precio_base <span class="op">=</span> <span class="fn">ROUND</span>(precio_base <span class="op">*</span> <span class="nm">1.12</span>, <span class="nm">2</span>)
+<span class="kw">WHERE</span>  id_categoria <span class="op">=</span> <span class="nm">5</span>;
+
+<span class="cm">-- Avanzar el estado de un envío logístico a "en tránsito"</span>
+<span class="kw">UPDATE</span> seguimiento_envios
+<span class="kw">SET</span>    estado_envio <span class="op">=</span> <span class="str">'en_transito'</span>
+<span class="kw">WHERE</span>  codigo_tracking <span class="op">=</span> <span class="str">'AND-9988776655'</span>
+  <span class="kw">AND</span>  estado_envio    <span class="op">=</span> <span class="str">'despachado'</span>;</code></pre>
+        </div>
+      </div>
+
+      <div class="code-card" onclick="toggleCard(this)">
+        <div class="code-card-header">
+          <div class="code-card-title-row">
+            <span class="code-number" style="color:var(--danger)">DELETE</span>
+            <div>
+              <div class="code-card-title">DELETE — Eliminación de registros</div>
+              <div class="code-card-desc">Limpieza de carritos abandonados y cupones vencidos, con Safe Updates</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center">
+            <span class="code-tag blue">DML</span><span class="chevron">▾</span>
+          </div>
+        </div>
+        <div class="code-body">
+          <pre><code><span class="cm">-- Desactivar restricción de Safe Updates temporalmente</span>
+<span class="kw">SET</span> SQL_SAFE_UPDATES <span class="op">=</span> <span class="nm">0</span>;
+
+<span class="cm">-- Eliminar carritos abandonados con más de 30 días</span>
+<span class="kw">DELETE FROM</span> carritos
+<span class="kw">WHERE</span>  estado <span class="op">=</span> <span class="str">'abandonado'</span>
+  <span class="kw">AND</span>  fecha_actualizacion <span class="op">&lt;</span> <span class="fn">NOW</span>() <span class="op">-</span> <span class="kw">INTERVAL</span> <span class="nm">30</span> <span class="kw">DAY</span>;
+
+<span class="cm">-- Eliminar cupones inactivos ya vencidos</span>
+<span class="kw">DELETE FROM</span> cupones_descuento
+<span class="kw">WHERE</span>  estado <span class="op">=</span> <span class="str">'inactivo'</span>
+  <span class="kw">AND</span>  fecha_vencimiento <span class="op">&lt;</span> <span class="fn">CURRENT_DATE</span>;
+
+<span class="cm">-- Restaurar Safe Updates por seguridad</span>
+<span class="kw">SET</span> SQL_SAFE_UPDATES <span class="op">=</span> <span class="nm">1</span>;</code></pre>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<div class="separator"></div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo"><span>NEXO</span>SPORT</div>
+  <div class="footer-meta">
+    Base de Datos Relacionales · EGI · ITU Mendoza · 2025B<br>
+    Tecnicatura en Desarrollo de Software<br>
+    Integrantes: Alejandro Díaz · Josué Aguirre · Leonardo Milow · Mateo Luján · Rocío Avezon
+  </div>
+  <div class="footer-badge">IRONDEV'S · 2025–2026</div>
+</footer>
+
+<script>
+  function toggleCard(card) {
+    const body = card.querySelector('.code-body');
+    const isOpen = body.classList.contains('open');
+    body.classList.toggle('open', !isOpen);
+    card.classList.toggle('open', !isOpen);
+  }
+
+  function switchTab(e, tabId) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    e.target.classList.add('active');
+    document.getElementById('tab-' + tabId).classList.add('active');
+  }
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        setTimeout(() => entry.target.classList.add('visible'), i * 80);
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.08 });
+
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
