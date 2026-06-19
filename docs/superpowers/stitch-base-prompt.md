@@ -25,6 +25,15 @@ Diseñá una pantalla para NexoSport, un e-commerce argentino de artículos depo
 - **Buttons primarios:** bg-blue-600 text-white rounded-lg px-4 py-2 hover:bg-blue-700 transition
 - **Buttons secundarios:** bg-white text-gray-700 rounded-lg border border-gray-300 px-4 py-2 hover:bg-gray-50 transition
 - **Inputs:** rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-500
+- **Toast notifications:** Usar Sileo (`sileo.success()`, `sileo.error()`, `sileo.warning()`, `sileo.promise()`) para feedback de acciones. No usar alerts nativos ni modales de confirmación para operaciones simples.
+- **Librerías UI instaladas:**
+  - **shadcn/ui** — componentes base (Button, Card, Dialog, Table, Input, Badge, Select, Sheet, DropdownMenu, Avatar, Form, Tooltip). Importar desde `@/components/ui/`.
+  - **MUI** — solo para dashboards admin (DataGrid, Charts). No usar en frontend público.
+  - **Lucide React** — iconos. Importar desde `lucide-react`.
+  - **react-hook-form + zod** — formularios con validación.
+  - **@tanstack/react-query** — data fetching en client components.
+  - **recharts** — gráficos para dashboards.
+  - **date-fns** — formato de fechas (locale `es`).
 - **Badges estado:** rounded-full px-2 py-0.5 text-xs font-medium
   - Pendiente: bg-yellow-100 text-yellow-700
   - Confirmado/En tránsito: bg-blue-100 text-blue-700
