@@ -10,7 +10,7 @@ export type PedidoEstado =
 
 export interface JwtPayload {
   sub: number;
-  rol: number;
+  rol: Rol;
   email: string;
 }
 

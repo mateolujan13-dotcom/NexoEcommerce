@@ -2,6 +2,9 @@ import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import { Toaster } from "sileo";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { Header } from "@/components/header";
+import { Footer } from "@/components/footer";
+import { QueryProvider } from "@/components/query-provider";
 import "./globals.css";
 
 const inter = Inter({
@@ -20,9 +23,19 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="es" className={`${inter.className}`}>
-      <body className="min-h-full flex flex-col">
+      <head>
+        <link
+          rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+        />
+      </head>
+      <body className="min-h-screen flex flex-col bg-background text-on-background">
         <TooltipProvider>
-          {children}
+          <QueryProvider>
+            <Header />
+            <main className="flex-1 pt-16">{children}</main>
+            <Footer />
+          </QueryProvider>
         </TooltipProvider>
         <Toaster position="top-right" />
       </body>
